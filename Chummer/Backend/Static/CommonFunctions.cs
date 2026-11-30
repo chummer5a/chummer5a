@@ -91,8 +91,6 @@ namespace Chummer
 
         private static readonly HashSet<char> s_setUppercaseLatinCharsAndOpenCurlyBracket = new HashSet<char>(s_achrUppercaseLatinCharsAndOpenCurlyBracket);
 
-        private static readonly int s_intXPathProcessingParallelizationThreshold = Utils.ThresholdToParallelizeForSmartMethods.DivAwayFromZero(s_setUppercaseLatinCharsAndOpenCurlyBracket.Count);
-
         /// <summary>
         /// Checks if a string that is meant to hold an expression that is to be processed by an invariant XPath processor has any values that need substitution.
         /// Useful as a sort of initial check to see if we can jump straight to the evaluator or not.
@@ -123,13 +121,9 @@ namespace Chummer
             if (blnIncludeLetters)
             {
                 // We do not want to fire on lowercase letters because XPath functions are all-lowercase, while every single value we use for replacements has at least one uppercase letter
-                return intLength > s_intXPathProcessingParallelizationThreshold
-                    ? sbdExpression.Enumerate().AsParallel().Any(x => s_setUppercaseLatinCharsAndOpenCurlyBracket.Contains(x))
-                    : sbdExpression.Enumerate().Any(x => s_setUppercaseLatinCharsAndOpenCurlyBracket.Contains(x));
+                return sbdExpression.ContainsAnyOf(s_setUppercaseLatinCharsAndOpenCurlyBracket);
             }
-            return intLength > s_intXPathProcessingParallelizationThreshold
-                ? sbdExpression.Enumerate().AsParallel().Contains('{')
-                : sbdExpression.Enumerate().Contains('{');
+            return sbdExpression.Contains('{');
         }
 
         /// <summary>
@@ -1694,21 +1688,18 @@ namespace Chummer
         }
 
         /// <summary>
-        /// Returns an XPath Expression's string that searches an item's name for a string.
+        /// Returns an XPath Expression's string that searches an item's name for a string in the program's user interface language.
         /// </summary>
         /// <param name="strNeedle">String to look for</param>
         /// <param name="strNameElement">Name of the element that corresponds to the item's untranslated name.</param>
         /// <param name="strTranslateElement">Name of the element that corresponds to the item's translated name.</param>
-        /// <returns></returns>
-        public static string GenerateSearchXPath(string strNeedle, string strNameElement = "name", string strTranslateElement = "translate", CultureInfo objCulture = null)
+        public static string GenerateSearchXPath(string strNeedle, string strNameElement = "name", string strTranslateElement = "translate")
         {
             if (string.IsNullOrEmpty(strNeedle))
                 return string.Empty;
-            // Use culture-aware uppercase conversion instead of culture-invariant to properly handle Cyrillic and other non-Latin scripts
-            if (objCulture == null)
-                objCulture = GlobalSettings.CultureInfo;
             // Convert to uppercase first, then clean for XPath (which adds quotes)
-            string strSearchText = strNeedle.ToUpper(objCulture).CleanXPath();
+            // Use culture-aware uppercase conversion instead of culture-invariant to properly handle Cyrillic and other non-Latin scripts
+            string strSearchText = strNeedle.ToUpper(GlobalSettings.CultureInfo).CleanXPath();
             // Construct a second needle for French where we have zero-width spaces between a starting consonant and an apostrophe in order to fix ListView's weird way of alphabetically sorting names
             string strSearchText2 = string.Empty;
             if (GlobalSettings.Language.StartsWith("FR", StringComparison.OrdinalIgnoreCase) && strSearchText.Contains('\''))

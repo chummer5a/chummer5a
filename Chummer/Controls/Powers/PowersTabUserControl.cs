@@ -211,7 +211,7 @@ namespace Chummer.UI.Powers
                     finally
                     {
                         sw.Stop();
-                        Debug.WriteLine("RealLoad() in {0} ms", sw.Elapsed.TotalMilliseconds);
+                        Debug.WriteLine("RealLoad() in " + sw.Elapsed.TotalMilliseconds.ToString(GlobalSettings.InvariantCultureInfo) + " ms");
                         Utils.StopwatchPool.Return(ref sw);
                     }
 #endif
@@ -349,17 +349,21 @@ namespace Chummer.UI.Powers
                     CursorWait objCursorWait = await CursorWait.NewAsync(this, token: objJoinedToken).ConfigureAwait(false);
                     try
                     {
-                        if (!(cboDisplayFilter.SelectedItem is Tuple<string, Func<Power, CancellationToken, Task<bool>>> selectedItem))
+                        if (!(await cboDisplayFilter.DoThreadSafeFuncAsync(x => x.SelectedItem, objJoinedToken).ConfigureAwait(false)
+                            is Tuple<string, Func<Power, CancellationToken, Task<bool>>> selectedItem))
                             return;
                         if (selectedItem.Item2 == null)
                         {
-                            cboDisplayFilter.DropDownStyle = ComboBoxStyle.DropDown;
-                            _blnSearchMode = true;
-                            cboDisplayFilter.Text = string.Empty;
+                            await cboDisplayFilter.DoThreadSafeAsync(x =>
+                            {
+                                x.DropDownStyle = ComboBoxStyle.DropDown;
+                                _blnSearchMode = true;
+                                x.Text = string.Empty;
+                            }, objJoinedToken).ConfigureAwait(false);
                         }
                         else
                         {
-                            cboDisplayFilter.DropDownStyle = ComboBoxStyle.DropDownList;
+                            await cboDisplayFilter.DoThreadSafeAsync(x => x.DropDownStyle = ComboBoxStyle.DropDownList, objJoinedToken).ConfigureAwait(false);
                             _blnSearchMode = false;
                             await _table.SetFilterAsync(selectedItem.Item2, objJoinedToken).ConfigureAwait(false);
                         }
