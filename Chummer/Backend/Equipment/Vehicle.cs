@@ -922,49 +922,9 @@ namespace Chummer.Backend.Equipment
                             }
 
                             // Look for Weapon Accessories.
-                            XmlElement xmlAccessories = objXmlWeapon["accessories"];
-                            if (xmlAccessories != null)
-                            {
-                                foreach (XmlNode objXmlAccessory in xmlAccessories.SelectNodes("accessory"))
-                                {
-                                    string strAccessoryName = objXmlWeapon["name"]?.InnerTextViaPool(token);
-                                    if (string.IsNullOrEmpty(strAccessoryName))
-                                        continue;
-                                    XmlNode objXmlAccessoryNode = objXmlWeaponDocument.TryGetNodeByNameOrId("/chummer/accessories/accessory", strAccessoryName);
-                                    string strMount = "Internal";
-                                    objXmlAccessory.TryGetStringFieldQuickly("mount", ref strMount);
-                                    string strExtraMount = "None";
-                                    objXmlAccessory.TryGetStringFieldQuickly("extramount", ref strExtraMount);
-                                    WeaponAccessory objMod = new WeaponAccessory(_objCharacter);
-                                    try
-                                    {
-                                        if (blnSync)
-                                            // ReSharper disable once MethodHasAsyncOverload
-                                            objMod.Create(objXmlAccessoryNode,
-                                                new ValueTuple<string, string>(strMount, strExtraMount), 0, blnSkipCost,
-                                                blnCreateChildren, !blnSkipSelectForms && blnCreateImprovements, token);
-                                        else
-                                            await objMod.CreateAsync(objXmlAccessoryNode,
-                                                new ValueTuple<string, string>(strMount, strExtraMount), 0, blnSkipCost,
-                                                blnCreateChildren, !blnSkipSelectForms && blnCreateImprovements, token).ConfigureAwait(false);
-                                        objMod.Cost = "0";
-                                        if (blnSync)
-                                            // ReSharper disable once MethodHasAsyncOverloadWithCancellation
-                                            objWeapon.WeaponAccessories.Add(objMod);
-                                        else
-                                            await objWeapon.WeaponAccessories.AddAsync(objMod, token).ConfigureAwait(false);
-                                    }
-                                    catch
-                                    {
-                                        if (blnSync)
-                                            // ReSharper disable once MethodHasAsyncOverloadWithCancellation
-                                            objMod.DeleteWeaponAccessory();
-                                        else
-                                            await objMod.DeleteWeaponAccessoryAsync(token: CancellationToken.None).ConfigureAwait(false);
-                                        throw;
-                                    }
-                                }
-                            }
+                            await objWeapon.AddIncludedWeaponAccessoriesAsync(blnSync, objXmlWeapon["accessories"],
+                                objXmlWeaponDocument, blnSkipCost, blnCreateChildren,
+                                !blnSkipSelectForms && blnCreateImprovements, token).ConfigureAwait(false);
                         }
                         catch
                         {
@@ -1559,36 +1519,8 @@ namespace Chummer.Backend.Equipment
                                                     }
 
                                                     // Look for Weapon Accessories.
-                                                    XmlElement xmlAccessories = objXmlWeapon["accessories"];
-                                                    if (xmlAccessories != null)
-                                                    {
-                                                        foreach (XmlNode objXmlAccessory in xmlAccessories.SelectNodes("accessory"))
-                                                        {
-                                                            string strAccessoryName = objXmlWeapon["name"]?.InnerTextViaPool(token);
-                                                            if (string.IsNullOrEmpty(strAccessoryName))
-                                                                continue;
-                                                            XmlNode objXmlAccessoryNode = objXmlWeaponDocument.TryGetNodeByNameOrId("/chummer/accessories/accessory", strAccessoryName);
-                                                            string strMount = "Internal";
-                                                            objXmlAccessory.TryGetStringFieldQuickly("mount", ref strMount);
-                                                            string strExtraMount = "None";
-                                                            objXmlAccessory.TryGetStringFieldQuickly("extramount", ref strExtraMount);
-                                                            WeaponAccessory objMod = new WeaponAccessory(_objCharacter);
-                                                            try
-                                                            {
-                                                                // ReSharper disable once MethodHasAsyncOverload
-                                                                objMod.Create(objXmlAccessoryNode, new ValueTuple<string, string>(strMount, strExtraMount), 0, token: token);
-                                                                objMod.Cost = "0";
-                                                                // ReSharper disable once MethodHasAsyncOverloadWithCancellation
-                                                                objWeapon.WeaponAccessories.Add(objMod);
-                                                            }
-                                                            catch
-                                                            {
-                                                                // ReSharper disable once MethodHasAsyncOverloadWithCancellation
-                                                                objMod.DeleteWeaponAccessory();
-                                                                throw;
-                                                            }
-                                                        }
-                                                    }
+                                                    await objWeapon.AddIncludedWeaponAccessoriesAsync(true, objXmlWeapon["accessories"],
+                                                        objXmlWeaponDocument, false, true, true, token).ConfigureAwait(false);
                                                 }
                                                 catch
                                                 {
@@ -1732,34 +1664,8 @@ namespace Chummer.Backend.Equipment
                                                     }
 
                                                     // Look for Weapon Accessories.
-                                                    XmlElement xmlAccessories = objXmlWeapon["accessories"];
-                                                    if (xmlAccessories != null)
-                                                    {
-                                                        foreach (XmlNode objXmlAccessory in xmlAccessories.SelectNodes("accessory"))
-                                                        {
-                                                            token.ThrowIfCancellationRequested();
-                                                            string strAccessoryName = objXmlWeapon["name"]?.InnerTextViaPool(token);
-                                                            if (string.IsNullOrEmpty(strAccessoryName))
-                                                                continue;
-                                                            XmlNode objXmlAccessoryNode = objXmlWeaponDocument.TryGetNodeByNameOrId("/chummer/accessories/accessory", strAccessoryName);
-                                                            string strMount = "Internal";
-                                                            objXmlAccessory.TryGetStringFieldQuickly("mount", ref strMount);
-                                                            string strExtraMount = "None";
-                                                            objXmlAccessory.TryGetStringFieldQuickly("extramount", ref strExtraMount);
-                                                            WeaponAccessory objMod = new WeaponAccessory(_objCharacter);
-                                                            try
-                                                            {
-                                                                await objMod.CreateAsync(objXmlAccessoryNode, new ValueTuple<string, string>(strMount, strExtraMount), 0, token: token).ConfigureAwait(false);
-                                                                objMod.Cost = "0";
-                                                                await objWeapon.WeaponAccessories.AddAsync(objMod, token).ConfigureAwait(false);
-                                                            }
-                                                            catch
-                                                            {
-                                                                await objMod.DeleteWeaponAccessoryAsync(token: CancellationToken.None).ConfigureAwait(false);
-                                                                throw;
-                                                            }
-                                                        }
-                                                    }
+                                                    await objWeapon.AddIncludedWeaponAccessoriesAsync(false, objXmlWeapon["accessories"],
+                                                        objXmlWeaponDocument, false, true, true, token).ConfigureAwait(false);
                                                 }
                                                 catch
                                                 {

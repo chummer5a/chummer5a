@@ -5,6 +5,7 @@
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:msxsl="urn:schemas-microsoft-com:xslt">
   <xsl:include href="xt.PreserveHtml.xslt" />
   <xsl:include href="xt.PreserveLineBreaks.xslt" />
+  <xsl:include href="xt.ConditionMonitor.xslt" />
   <xsl:include href="xs.TitleName.xslt" />
   <xsl:include href="xs.fnx.xslt" />
 
@@ -79,6 +80,72 @@
             table.stats td
             {
             padding: 2px;
+            }
+            div.cm
+            {
+            text-align: center;
+            }
+            div.cm .smallheader
+            {
+            text-align: center;
+            margin-bottom: 2px;
+            }
+            div.cm table
+            {
+            border-collapse: collapse;
+            border-spacing: 0;
+            margin-left: auto;
+            margin-right: auto;
+            }
+            div.cm tr,
+            div.cm tr:nth-child(odd)
+            {
+            background: transparent;
+            }
+            div.cm td.conditionmonitorbox,
+            div.cm td.conditionmonitorboxoverflow,
+            div.cm td.conditionmonitorboxfilled,
+            div.cm td.conditionmonitorboxdead,
+            div.cm td.conditionmonitorboxnotused
+            {
+            border-radius: 0;
+            padding: 0;
+            width: 8mm;
+            height: 8mm;
+            min-width: 8mm;
+            min-height: 8mm;
+            max-width: 8mm;
+            max-height: 8mm;
+            font-size: 9px;
+            font-weight: bold;
+            line-height: 8mm;
+            text-align: center;
+            vertical-align: middle;
+            overflow: hidden;
+            }
+            div.cm td.conditionmonitorbox,
+            div.cm td.conditionmonitorboxoverflow
+            {
+            border: 1px solid grey;
+            background-color: #ffffff;
+            color: grey;
+            }
+            div.cm td.conditionmonitorboxoverflow
+            {
+            background-color: #eeeeee;
+            }
+            div.cm td.conditionmonitorboxfilled,
+            div.cm td.conditionmonitorboxdead
+            {
+            border: 1px solid grey;
+            background-color: grey;
+            color: #ffffff;
+            }
+            div.cm td.conditionmonitorboxnotused
+            {
+            border: 0;
+            background-color: transparent;
+            color: transparent;
             }
             table.stats .bigheader
             {
@@ -191,6 +258,70 @@
           table.description {border-color: #00693b;}
           table.description .bigheader {background-color: #00693b;}
           table.description hr {color: #00693b;}
+          table.general div.cm td.conditionmonitorbox,
+          table.general div.cm td.conditionmonitorboxoverflow,
+          table.general div.cm td.conditionmonitorboxfilled,
+          table.general div.cm td.conditionmonitorboxdead
+          {
+          border-color: #6a6f29;
+          color: #6a6f29;
+          }
+          table.general div.cm td.conditionmonitorboxoverflow {background-color: #e7e9cf;}
+          table.general div.cm td.conditionmonitorboxfilled,
+          table.general div.cm td.conditionmonitorboxdead
+          {
+          background-color: #6a6f29;
+          color: #ffffff;
+          }
+          table.general div.cm td.conditionmonitorboxdead {background-color: #3e4218;}
+          table.machine div.cm td.conditionmonitorbox,
+          table.machine div.cm td.conditionmonitorboxoverflow,
+          table.machine div.cm td.conditionmonitorboxfilled,
+          table.machine div.cm td.conditionmonitorboxdead
+          {
+          border-color: #512b1b;
+          color: #512b1b;
+          }
+          table.machine div.cm td.conditionmonitorboxoverflow {background-color: #e6d9d2;}
+          table.machine div.cm td.conditionmonitorboxfilled,
+          table.machine div.cm td.conditionmonitorboxdead
+          {
+          background-color: #512b1b;
+          color: #ffffff;
+          }
+          table.machine div.cm td.conditionmonitorboxdead {background-color: #2c1810;}
+          table.magic div.cm td.conditionmonitorbox,
+          table.magic div.cm td.conditionmonitorboxoverflow,
+          table.magic div.cm td.conditionmonitorboxfilled,
+          table.magic div.cm td.conditionmonitorboxdead
+          {
+          border-color: #00afef;
+          color: #0077a3;
+          }
+          table.magic div.cm td.conditionmonitorboxoverflow {background-color: #d6f4fd;}
+          table.magic div.cm td.conditionmonitorboxfilled,
+          table.magic div.cm td.conditionmonitorboxdead
+          {
+          background-color: #00afef;
+          color: #ffffff;
+          }
+          table.magic div.cm td.conditionmonitorboxdead {background-color: #006080;}
+          table.matrix div.cm td.conditionmonitorbox,
+          table.matrix div.cm td.conditionmonitorboxoverflow,
+          table.matrix div.cm td.conditionmonitorboxfilled,
+          table.matrix div.cm td.conditionmonitorboxdead
+          {
+          border-color: #eb7907;
+          color: #a35305;
+          }
+          table.matrix div.cm td.conditionmonitorboxoverflow {background-color: #fde8d0;}
+          table.matrix div.cm td.conditionmonitorboxfilled,
+          table.matrix div.cm td.conditionmonitorboxdead
+          {
+          background-color: #eb7907;
+          color: #ffffff;
+          }
+          table.matrix div.cm td.conditionmonitorboxdead {background-color: #8f4804;}
         </style>
 
         <!-- btw, ie version is about 6 and this shit doesn't support normal DOM methods -->
@@ -231,6 +362,11 @@
             </td>
             <td class="fill33">
               <xsl:call-template name="print_mugshot_and_priorities" />
+            </td>
+          </tr>
+          <tr>
+            <td colspan="3">
+              <xsl:call-template name="print_condition_monitors" />
             </td>
           </tr>
           <xsl:call-template name="page_breaker" />
@@ -588,8 +724,16 @@
             <tr><td colspan="2"><xsl:value-of select="$lang.MatrixAR" /></td><td colspan="2"><strong><xsl:value-of select="matrixarinit" /></strong></td></tr>
             <tr><td colspan="2"><xsl:value-of select="$lang.MatrixCold" /></td><td colspan="2"><strong><xsl:value-of select="matrixcoldinit" /></strong></td></tr>
             <tr><td colspan="2"><xsl:value-of select="$lang.MatrixHot" /></td><td colspan="2"><strong><xsl:value-of select="matrixhotinit" /></strong></td></tr>
-            <tr><td colspan="4"><hr /></td></tr>
-            <tr><td colspan="3">
+    </table>
+  </xsl:template>
+
+  <xsl:template name="print_condition_monitors">
+    <table class="stats general" style="page-break-inside: avoid;">
+      <tr><td colspan="2"><div class="bigheader">[<xsl:value-of select="$lang.ConditionMonitor" />]</div></td></tr>
+      <tr>
+        <td style="width: 50%; text-align: center;">
+          <xsl:call-template name="print_labeled_condition_monitor">
+            <xsl:with-param name="Label">
               <xsl:choose>
                 <xsl:when test="physicalcmiscorecm = 'True'">
                   <xsl:value-of select="$lang.CoreTrack" />
@@ -598,35 +742,68 @@
                   <xsl:value-of select="$lang.PhysicalTrack" />
                 </xsl:otherwise>
               </xsl:choose>
-            </td><td><strong><xsl:value-of select="physicalcm" /></strong></td></tr>
-            <tr><td colspan="3"><xsl:value-of select="$lang.Overflow" /></td><td><strong><xsl:value-of select="cmoverflow - 1" /></strong></td></tr>
-            <tr><td colspan="3"><xsl:value-of select="$lang.PhysicalNaturalRecovery" /></td><td><strong><xsl:value-of select="physicalcmnaturalrecovery" /></strong></td></tr>
-            <tr><td colspan="3">
-              <xsl:choose>
-                <xsl:when test="stuncmismatrixcm = 'True'">
-                  <xsl:value-of select="$lang.MatrixTrack" />
-                </xsl:when>
-                <xsl:otherwise>
-                  <xsl:if test="physicalcmiscorecm != 'True'">
+            </xsl:with-param>
+            <xsl:with-param name="PenaltyBox" select="cmthreshold" />
+            <xsl:with-param name="Offset" select="physicalcmthresholdoffset" />
+            <xsl:with-param name="TotalBoxes" select="physicalcm" />
+            <xsl:with-param name="OverFlow" select="cmoverflow" />
+            <xsl:with-param name="DamageTaken" select="physicalcmfilled" />
+            <xsl:with-param name="RecoveryLabel" select="$lang.PhysicalNaturalRecovery" />
+            <xsl:with-param name="RecoveryValue" select="physicalcmnaturalrecovery" />
+          </xsl:call-template>
+        </td>
+        <td style="width: 50%; text-align: center;">
+          <xsl:if test="physicalcmiscorecm != 'True' or stuncmismatrixcm = 'True'">
+            <xsl:call-template name="print_labeled_condition_monitor">
+              <xsl:with-param name="Label">
+                <xsl:choose>
+                  <xsl:when test="stuncmismatrixcm = 'True'">
+                    <xsl:value-of select="$lang.MatrixTrack" />
+                  </xsl:when>
+                  <xsl:otherwise>
                     <xsl:value-of select="$lang.StunTrack" />
-                  </xsl:if>
-                </xsl:otherwise>
-              </xsl:choose>
-            </td><td>
-              <xsl:if test="physicalcmiscorecm != 'True' or stuncmismatrixcm = 'True'">
-                  <xsl:value-of select="stuncm" />
-              </xsl:if>
-            </td></tr>
-            <tr><td colspan="3">
-              <xsl:if test="physicalcmiscorecm != 'True' or stuncmismatrixcm = 'True'">
-                  <xsl:value-of select="$lang.StunNaturalRecovery" />
-              </xsl:if>
-            </td><td>
-              <xsl:if test="physicalcmiscorecm != 'True' or stuncmismatrixcm = 'True'">
-                  <xsl:value-of select="stuncmnaturalrecovery" />
-              </xsl:if>
-            </td></tr>
+                  </xsl:otherwise>
+                </xsl:choose>
+              </xsl:with-param>
+              <xsl:with-param name="PenaltyBox" select="cmthreshold" />
+              <xsl:with-param name="Offset" select="stuncmthresholdoffset" />
+              <xsl:with-param name="TotalBoxes" select="stuncm" />
+              <xsl:with-param name="DamageTaken" select="stuncmfilled" />
+              <xsl:with-param name="RecoveryLabel" select="$lang.StunNaturalRecovery" />
+              <xsl:with-param name="RecoveryValue" select="stuncmnaturalrecovery" />
+            </xsl:call-template>
+          </xsl:if>
+        </td>
+      </tr>
     </table>
+  </xsl:template>
+
+  <xsl:template name="print_labeled_condition_monitor">
+    <xsl:param name="Label" />
+    <xsl:param name="PenaltyBox" select="3" />
+    <xsl:param name="Offset" select="0" />
+    <xsl:param name="TotalBoxes" select="0" />
+    <xsl:param name="OverFlow" select="0" />
+    <xsl:param name="DamageTaken" select="0" />
+    <xsl:param name="RecoveryLabel" select="''" />
+    <xsl:param name="RecoveryValue" select="''" />
+    <div class="cm">
+    <div class="smallheader"><xsl:value-of select="$Label" /></div>
+    <xsl:call-template name="ConditionMonitor">
+      <xsl:with-param name="PenaltyBox"><xsl:value-of select="$PenaltyBox" /></xsl:with-param>
+      <xsl:with-param name="Offset"><xsl:value-of select="$Offset" /></xsl:with-param>
+      <xsl:with-param name="CMWidth">3</xsl:with-param>
+      <xsl:with-param name="TotalBoxes"><xsl:value-of select="$TotalBoxes" /></xsl:with-param>
+      <xsl:with-param name="OverFlow"><xsl:value-of select="$OverFlow" /></xsl:with-param>
+      <xsl:with-param name="DamageTaken"><xsl:value-of select="$DamageTaken" /></xsl:with-param>
+    </xsl:call-template>
+    <xsl:if test="$RecoveryLabel != ''">
+      <br />
+      <xsl:value-of select="$RecoveryLabel" />
+      <xsl:text>: </xsl:text>
+      <strong><xsl:value-of select="$RecoveryValue" /></strong>
+    </xsl:if>
+    </div>
   </xsl:template>
 
   <xsl:template name="print_mugshot_and_priorities">
@@ -1308,12 +1485,28 @@
                 <tr><td><xsl:value-of select="$lang.Acceleration" /></td><td><xsl:value-of select="accel" /></td><td><xsl:value-of select="$lang.Armor" /></td><td><xsl:value-of select="armor" /></td></tr>
                 <tr><td><xsl:value-of select="$lang.Speed" /></td><td><xsl:value-of select="speed" /></td><td><xsl:value-of select="$lang.Sensor" /></td><td><xsl:value-of select="sensor" /></td></tr>
                 <tr><td><xsl:value-of select="$lang.Pilot" /></td><td><xsl:value-of select="pilot" /></td><td><xsl:value-of select="$lang.DeviceRating" /></td><td><xsl:value-of select="devicerating" /></td></tr>
-                <tr>
-                  <td><xsl:value-of select="$lang.PhysicalTrack" /></td><td><xsl:value-of select="physicalcm" /></td>
-                  <xsl:if test="seats &gt; 0"><td><xsl:value-of select="$lang.Seats" /></td><td><xsl:value-of select="seats" /></td></xsl:if>
-                </tr>
-                <tr><td><xsl:value-of select="$lang.MatrixTrack" /></td><td><xsl:value-of select="matrixcm" /></td></tr>
+                <xsl:if test="seats &gt; 0">
+                  <tr><td><xsl:value-of select="$lang.Seats" /></td><td><xsl:value-of select="seats" /></td></tr>
+                </xsl:if>
               </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="text-align: center;">
+              <xsl:call-template name="print_labeled_condition_monitor">
+                <xsl:with-param name="Label" select="$lang.PhysicalTrack" />
+                <xsl:with-param name="TotalBoxes" select="physicalcm" />
+                <xsl:with-param name="DamageTaken" select="physicalcmfilled" />
+              </xsl:call-template>
+            </td>
+            <td style="text-align: center;">
+              <xsl:if test="matrixcm &gt; 0">
+                <xsl:call-template name="print_labeled_condition_monitor">
+                  <xsl:with-param name="Label" select="$lang.MatrixTrack" />
+                  <xsl:with-param name="TotalBoxes" select="matrixcm" />
+                  <xsl:with-param name="DamageTaken" select="matrixcmfilled" />
+                </xsl:call-template>
+              </xsl:if>
             </td>
           </tr>
 
@@ -1486,12 +1679,23 @@
         <xsl:call-template name="print_source_page" />
       </td>
       <td><xsl:value-of select="devicerating" /></td>
-      <td><xsl:value-of select="8 + ceiling(devicerating div 2)" /></td>
+      <td><xsl:value-of select="conditionmonitor" /></td>
       <td>
         <xsl:value-of select="attack" />/<xsl:value-of select="sleaze" />/<xsl:value-of select="dataprocessing" />/<xsl:value-of select="firewall" />
       </td>
       <td><xsl:value-of select="processorlimit" /></td>
     </tr>
+    <xsl:if test="ispersona != 'True' and conditionmonitor &gt; 0">
+      <tr>
+        <td colspan="5" style="text-align: center;">
+          <xsl:call-template name="print_labeled_condition_monitor">
+            <xsl:with-param name="Label" select="$lang.ConditionMonitor" />
+            <xsl:with-param name="TotalBoxes" select="conditionmonitor" />
+            <xsl:with-param name="DamageTaken" select="matrixcmfilled" />
+          </xsl:call-template>
+        </td>
+      </tr>
+    </xsl:if>
     <xsl:if test="notes!=''">
       <tr>
         <td colspan="5">
@@ -1587,10 +1791,17 @@
                 <tr><td><xsl:value-of select="$lang.Attack" /></td><td><xsl:value-of select="spiritattributes/cha" /></td><td><xsl:value-of select="$lang.DataProcessing" /></td><td><xsl:value-of select="spiritattributes/log" /></td></tr>
                 <tr><td><xsl:value-of select="$lang.Sleaze" /></td><td><xsl:value-of select="spiritattributes/int" /></td><td><xsl:value-of select="$lang.Firewall" /></td><td><xsl:value-of select="spiritattributes/wil" /></td></tr>
                 <tr>
-                  <td><xsl:value-of select="$lang.MatrixTrack" /></td><td><xsl:value-of select="8 + ceiling(force div 2)" /></td>
-                  <td><xsl:value-of select="$lang.Initiative" /></td><td><xsl:value-of select="spiritattributes/ini" /><xsl:text>+4d6</xsl:text></td>
+                  <td><xsl:value-of select="$lang.Initiative" /></td><td colspan="3"><xsl:value-of select="spiritattributes/ini" /><xsl:text>+4d6</xsl:text></td>
                 </tr>
               </table>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="2" style="text-align: center;">
+              <xsl:call-template name="print_labeled_condition_monitor">
+                <xsl:with-param name="Label" select="$lang.MatrixTrack" />
+                <xsl:with-param name="TotalBoxes" select="8 + ceiling(force div 2)" />
+              </xsl:call-template>
             </td>
           </tr>
           <tr>
@@ -1874,9 +2085,22 @@
                 <tr><td><xsl:value-of select="$lang.Agility" /></td><td><xsl:value-of select="spiritattributes/agi" /></td><td><xsl:value-of select="$lang.Logic" /></td><td><xsl:value-of select="spiritattributes/log" /></td></tr>
                 <tr><td><xsl:value-of select="$lang.Reaction" /></td><td><xsl:value-of select="spiritattributes/rea" /></td><td><xsl:value-of select="$lang.Intuition" /></td><td><xsl:value-of select="spiritattributes/int" /></td></tr>
                 <tr><td><xsl:value-of select="$lang.Strength" /></td><td><xsl:value-of select="spiritattributes/str" /></td><td><xsl:value-of select="$lang.Charisma" /></td><td><xsl:value-of select="spiritattributes/cha" /></td></tr>
-                <tr><td><xsl:value-of select="$lang.PhysicalTrack" /></td><td><xsl:value-of select="ceiling(spiritattributes/bod div 2) + 8" /></td><td><xsl:value-of select="$lang.StunTrack" /></td><td><xsl:value-of select="ceiling(spiritattributes/wil div 2) + 8" /></td></tr>
-                <tr><td><xsl:value-of select="$lang.Initiative" /></td><td><xsl:value-of select="spiritattributes/ini" /><xsl:text> + 2d6</xsl:text></td></tr>
+                <tr><td><xsl:value-of select="$lang.Initiative" /></td><td colspan="3"><xsl:value-of select="spiritattributes/ini" /><xsl:text> + 2d6</xsl:text></td></tr>
               </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="text-align: center;">
+              <xsl:call-template name="print_labeled_condition_monitor">
+                <xsl:with-param name="Label" select="$lang.PhysicalTrack" />
+                <xsl:with-param name="TotalBoxes" select="ceiling(spiritattributes/bod div 2) + 8" />
+              </xsl:call-template>
+            </td>
+            <td style="text-align: center;">
+              <xsl:call-template name="print_labeled_condition_monitor">
+                <xsl:with-param name="Label" select="$lang.StunTrack" />
+                <xsl:with-param name="TotalBoxes" select="ceiling(spiritattributes/wil div 2) + 8" />
+              </xsl:call-template>
             </td>
           </tr>
           <tr>

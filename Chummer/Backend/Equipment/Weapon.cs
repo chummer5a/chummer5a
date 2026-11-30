@@ -470,6 +470,97 @@ namespace Chummer.Backend.Equipment
                 blnSkipCost, intRating, blnForSelectForm, token);
         }
 
+        /// <summary>
+        /// Adds accessories named by a parent item, such as a vehicle's included weapon, along with any extra gear.
+        /// </summary>
+        /// <param name="blnSync">Whether to run on the calling thread.</param>
+        /// <param name="xmlAccessories">Accessories element from the parent item. May be null.</param>
+        /// <param name="objXmlWeaponDocument">Loaded weapons data document.</param>
+        /// <param name="blnSkipCost">Whether forms asking to determine variable costs should be displayed.</param>
+        /// <param name="blnCreateChildren">Whether child items should be created.</param>
+        /// <param name="blnCreateImprovements">Whether bonuses should be created.</param>
+        /// <param name="token">Cancellation token to listen to.</param>
+        internal async Task AddIncludedWeaponAccessoriesAsync(bool blnSync, XmlNode xmlAccessories,
+            XmlDocument objXmlWeaponDocument, bool blnSkipCost, bool blnCreateChildren, bool blnCreateImprovements,
+            CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            if (xmlAccessories == null)
+                return;
+            using (XmlNodeList xmlAccessoryList = xmlAccessories.SelectNodes("accessory"))
+            {
+                if (xmlAccessoryList == null)
+                    return;
+                foreach (XmlNode objXmlAccessory in xmlAccessoryList)
+                {
+                    token.ThrowIfCancellationRequested();
+                    string strAccessoryName = objXmlAccessory["name"]?.InnerTextViaPool(token);
+                    if (string.IsNullOrEmpty(strAccessoryName))
+                        continue;
+                    XmlNode objXmlAccessoryNode = objXmlWeaponDocument.TryGetNodeByNameOrId("/chummer/accessories/accessory", strAccessoryName);
+                    if (objXmlAccessoryNode == null)
+                    {
+                        Log.Warn(new object[] { "Included weapon accessory was not found", strAccessoryName });
+                        continue;
+                    }
+
+                    // Extra usegear is copied onto a clone. Create reads gear from that node, and the shared weapons document must stay unchanged.
+                    using (XmlNodeList xmlExtraGear = objXmlAccessory.SelectNodes("gears/usegear"))
+                    {
+                        if (xmlExtraGear != null && xmlExtraGear.Count > 0)
+                        {
+                            XmlNode objClone = objXmlAccessoryNode.CloneNode(true);
+                            XmlNode xmlGears = objClone["gears"];
+                            if (xmlGears == null)
+                            {
+                                xmlGears = objClone.OwnerDocument.CreateElement("gears");
+                                objClone.AppendChild(xmlGears);
+                            }
+
+                            foreach (XmlNode objUseGear in xmlExtraGear)
+                                xmlGears.AppendChild(objClone.OwnerDocument.ImportNode(objUseGear, true));
+                            objXmlAccessoryNode = objClone;
+                        }
+                    }
+
+                    string strMount = "Internal";
+                    objXmlAccessory.TryGetStringFieldQuickly("mount", ref strMount);
+                    string strExtraMount = "None";
+                    objXmlAccessory.TryGetStringFieldQuickly("extramount", ref strExtraMount);
+                    int intAccessoryRating = 0;
+                    objXmlAccessory.TryGetInt32FieldQuickly("rating", ref intAccessoryRating);
+                    WeaponAccessory objMod = new WeaponAccessory(_objCharacter);
+                    try
+                    {
+                        if (blnSync)
+                            // ReSharper disable once MethodHasAsyncOverload
+                            objMod.Create(objXmlAccessoryNode,
+                                new ValueTuple<string, string>(strMount, strExtraMount), intAccessoryRating, blnSkipCost,
+                                blnCreateChildren, blnCreateImprovements, token);
+                        else
+                            await objMod.CreateAsync(objXmlAccessoryNode,
+                                new ValueTuple<string, string>(strMount, strExtraMount), intAccessoryRating, blnSkipCost,
+                                blnCreateChildren, blnCreateImprovements, token).ConfigureAwait(false);
+                        objMod.Cost = "0";
+                        if (blnSync)
+                            // ReSharper disable once MethodHasAsyncOverloadWithCancellation
+                            _lstAccessories.Add(objMod);
+                        else
+                            await _lstAccessories.AddAsync(objMod, token).ConfigureAwait(false);
+                    }
+                    catch
+                    {
+                        if (blnSync)
+                            // ReSharper disable once MethodHasAsyncOverloadWithCancellation
+                            objMod.DeleteWeaponAccessory();
+                        else
+                            await objMod.DeleteWeaponAccessoryAsync(token: CancellationToken.None).ConfigureAwait(false);
+                        throw;
+                    }
+                }
+            }
+        }
+
         private async Task CreateCoreAsync(bool blnSync, XmlNode objXmlWeapon, ICollection<Weapon> lstWeapons,
             bool blnCreateChildren = true,
             bool blnCreateImprovements = true, bool blnSkipCost = false, int intRating = 0, bool blnForSelectForm = false,

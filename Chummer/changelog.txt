@@ -51,6 +51,7 @@ Application:
 - The character roster now displays small icons next to each entry in the roster depicting the entry type, and character build methods are now only shown when an entry is selected instead of being put into the name of each entry.
 - Fixed a bug preventing the Mystic Adept PPs Can Be Purchased In Career Mode setting from being saved properly.
 - Fixed an issue where deleting or removing the last entry in either the Favorite Characters or Recent Characters categories in the character roster would fail to properly remove them.
+- Updated the Fancy Blocks character sheet to include Condition Monitors for equipment.
 
 Critters:
 - Added 58 Parazoologie 2075 (PZG) critters, including alternate forms and book-specific profiles.
@@ -79,6 +80,7 @@ Vehicles:
 - Vehicle mods in the Vehicles tree can now be grouped under collapsible category folders (Body, Powertrain, Protection, etc.), matching the issue request for clearer mod organization. The data category "All" is shown as General. Toggleable in Global Options (on by default). Closes #5018.
 - Optional Global Options setting to nest the Weapon Mounts folder under the Weapons vehicle-mod category when category grouping is enabled.
 - Fixed vehicle mod category display names looking up the wrong vehicles.xml path (`categories` instead of `modcategories`).
+- Fixed custom weapon accessories for weapons on vehicles not being added to the vehicle's weapon when the vehicle is purchased.
 
 Cyberware:
 - Corrected multiple cyberware entries, including Control Rig and Data Lock. Existing characters with these items will need to remove and re-add them to see any changes.
