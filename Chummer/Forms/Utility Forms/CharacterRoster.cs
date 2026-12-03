@@ -1154,8 +1154,14 @@ namespace Chummer
 
             List<string> lstFavorites = await GlobalSettings.FavoriteCharacters.ToListAsync(token).ConfigureAwait(false);
             bool blnAddFavoriteNode = false;
+            int intRecentsNodeInsertIndex = 1;
             TreeNode objFavoriteNode = await treCharacterList.DoThreadSafeFuncAsync(x => x.FindNode("Favorite", false), token).ConfigureAwait(false);
-            if (objFavoriteNode == null && blnRefreshFavorites)
+            if (!blnRefreshFavorites)
+            {
+                intRecentsNodeInsertIndex = (objFavoriteNode != null).ToInt32();
+                objFavoriteNode = null;
+            }
+            else if (objFavoriteNode == null)
             {
                 objFavoriteNode = new TreeNode(await LanguageManager.GetStringAsync("Treenode_Roster_FavoriteCharacters", token: token).ConfigureAwait(false))
                 {
@@ -1329,7 +1335,7 @@ namespace Chummer
                     treList.SuspendLayout();
                     try
                     {
-                        if (blnRefreshFavorites && objFavoriteNode != null)
+                        if (objFavoriteNode != null)
                         {
                             if (blnAddFavoriteNode)
                             {
@@ -1359,7 +1365,7 @@ namespace Chummer
                         {
                             if (blnAddRecentNode)
                             {
-                                treList.Nodes.Insert((objFavoriteNode != null).ToInt32(), objRecentNode);
+                                treList.Nodes.Insert(intRecentsNodeInsertIndex, objRecentNode);
                             }
                             else if (lstRecentsNodes.Length > 0)
                             {
