@@ -229,12 +229,24 @@ namespace Chummer
                         {
                             await treCharacterList.DoThreadSafeAsync(x =>
                             {
-                                foreach (TreeNode objNode in x.Nodes.OfType<TreeNode>()
-                                                              .DeepWhere(y => y.Nodes.OfType<TreeNode>(),
-                                                                         y => y.Tag == objCacheToRemove).ToList())
+                                List<TreeNode> lstToRemove = new List<TreeNode>(2);
+                                foreach (TreeNode objNode in x.Nodes)
                                 {
-                                    objNode.Remove();
+                                    if (objNode.Tag == objCacheToRemove)
+                                        lstToRemove.Add(objNode);
+                                    PopulateListToRemove(objNode);
                                 }
+                                void PopulateListToRemove(TreeNode objParent)
+                                {
+                                    foreach (TreeNode objNode in objParent.Nodes)
+                                    {
+                                        if (objNode.Tag == objCacheToRemove)
+                                            lstToRemove.Add(objNode);
+                                        PopulateListToRemove(objNode);
+                                    }
+                                }
+                                foreach (TreeNode objNode in lstToRemove)
+                                    objNode.Remove();
                             }, objTemp.Token).ConfigureAwait(false);
                             await objCacheToRemove.DisposeAsync().ConfigureAwait(false);
                         }
@@ -1233,33 +1245,13 @@ namespace Chummer
                     {
                         if (lstFavoritesNodes.Length > 0)
                         {
-                            foreach (TreeNode objNode in lstFavoritesNodes)
-                            {
-                                token.ThrowIfCancellationRequested();
-                                if (objNode == null)
-                                    continue;
-                                TreeView treFavoriteNode = objFavoriteNode.TreeView;
-                                if (treFavoriteNode != null)
-                                {
-                                    if (treFavoriteNode.IsNullOrDisposed())
-                                        continue;
-                                    await treFavoriteNode.DoThreadSafeAsync(
-                                        () => objFavoriteNode.Nodes.Add(objNode), token).ConfigureAwait(false);
-                                }
-                                else
-                                    objFavoriteNode.Nodes.Add(objNode);
-                            }
+                            await objFavoriteNode.DoThreadSafeAsync(
+                                x => x.Nodes.AddRange(lstFavoritesNodes), token).ConfigureAwait(false);
                         }
                         else if (!blnAddFavoriteNode)
                         {
-                            TreeView treFavoriteNode = objFavoriteNode.TreeView;
-                            if (treFavoriteNode != null && !treFavoriteNode.IsNullOrDisposed())
-                            {
-                                await treFavoriteNode.DoThreadSafeAsync(
-                                    () => objFavoriteNode.Nodes.Clear(), token).ConfigureAwait(false);
-                            }
-                            else
-                                objFavoriteNode.Nodes.Clear();
+                            await objFavoriteNode.DoThreadSafeAsync(
+                                x => x.Nodes.Clear(), token).ConfigureAwait(false);
                         }
                     }
 
@@ -1267,33 +1259,13 @@ namespace Chummer
                     {
                         if (lstRecentsNodes.Length > 0)
                         {
-                            foreach (TreeNode objNode in lstRecentsNodes)
-                            {
-                                token.ThrowIfCancellationRequested();
-                                if (objNode == null)
-                                    continue;
-                                TreeView treRecentNode = objRecentNode.TreeView;
-                                if (treRecentNode != null)
-                                {
-                                    if (treRecentNode.IsNullOrDisposed())
-                                        continue;
-                                    await treRecentNode.DoThreadSafeAsync(
-                                        () => objRecentNode.Nodes.Add(objNode), token).ConfigureAwait(false);
-                                }
-                                else
-                                    objRecentNode.Nodes.Add(objNode);
-                            }
+                            await objRecentNode.DoThreadSafeAsync(
+                                x => x.Nodes.AddRange(lstRecentsNodes), token).ConfigureAwait(false);
                         }
                         else if (!blnAddRecentNode)
                         {
-                            TreeView treRecentNode = objRecentNode.TreeView;
-                            if (treRecentNode != null && !treRecentNode.IsNullOrDisposed())
-                            {
-                                await treRecentNode.DoThreadSafeAsync(
-                                    () => objRecentNode.Nodes.Clear(), token).ConfigureAwait(false);
-                            }
-                            else
-                                objRecentNode.Nodes.Clear();
+                            await objRecentNode.DoThreadSafeAsync(
+                                x => x.Nodes.Clear(), token).ConfigureAwait(false);
                         }
                     }
                 }
@@ -1301,26 +1273,14 @@ namespace Chummer
                 {
                     if (objFavoriteNode != null && !blnAddFavoriteNode)
                     {
-                        TreeView treFavoriteNode = objFavoriteNode.TreeView;
-                        if (treFavoriteNode != null && !treFavoriteNode.IsNullOrDisposed())
-                        {
-                            await treFavoriteNode.DoThreadSafeAsync(
-                                () => objFavoriteNode.Nodes.Clear(), token).ConfigureAwait(false);
-                        }
-                        else
-                            objFavoriteNode.Nodes.Clear();
+                        await objFavoriteNode.DoThreadSafeAsync(
+                            x => x.Nodes.Clear(), token).ConfigureAwait(false);
                     }
 
                     if (objRecentNode != null && !blnAddRecentNode)
                     {
-                        TreeView treRecentNode = objRecentNode.TreeView;
-                        if (treRecentNode != null && !treRecentNode.IsNullOrDisposed())
-                        {
-                            await treRecentNode.DoThreadSafeAsync(
-                                () => objRecentNode.Nodes.Clear(), token).ConfigureAwait(false);
-                        }
-                        else
-                            objRecentNode.Nodes.Clear();
+                        await objRecentNode.DoThreadSafeAsync(
+                            x => x.Nodes.Clear(), token).ConfigureAwait(false);
                     }
                 }
 
@@ -1346,11 +1306,7 @@ namespace Chummer
                                 try
                                 {
                                     objFavoriteNode.Nodes.Clear();
-                                    foreach (TreeNode objNode in lstFavoritesNodes)
-                                    {
-                                        if (objNode != null)
-                                            objFavoriteNode.Nodes.Add(objNode);
-                                    }
+                                    objFavoriteNode.Nodes.AddRange(lstFavoritesNodes);
                                 }
                                 catch (ObjectDisposedException e)
                                 {
@@ -1372,11 +1328,7 @@ namespace Chummer
                                 try
                                 {
                                     objRecentNode.Nodes.Clear();
-                                    foreach (TreeNode objNode in lstRecentsNodes)
-                                    {
-                                        if (objNode != null)
-                                            objRecentNode.Nodes.Add(objNode);
-                                    }
+                                    objRecentNode.Nodes.AddRange(lstRecentsNodes);
                                 }
                                 catch (ObjectDisposedException e)
                                 {
@@ -1465,18 +1417,18 @@ namespace Chummer
                            + await LanguageManager.GetStringAsync("String_RightPar", token: token).ConfigureAwait(false);
                 if (objWatchNode != null)
                 {
-                    await treCharacterList.DoThreadSafeAsync(() =>
+                    await objWatchNode.DoThreadSafeAsync(x =>
                                           {
-                                              objWatchNode.Nodes.Clear();
+                                              x.Nodes.Clear();
                                               if (string.IsNullOrEmpty(strErrorText))
                                               {
-                                                  objWatchNode.ForeColor = ColorManager.WindowText;
-                                                  objWatchNode.ToolTipText = string.Empty;
+                                                  x.ForeColor = ColorManager.WindowText;
+                                                  x.ToolTipText = string.Empty;
                                               }
                                               else
                                               {
-                                                  objWatchNode.ForeColor = ColorManager.ErrorColor;
-                                                  objWatchNode.ToolTipText = strErrorText;
+                                                  x.ForeColor = ColorManager.ErrorColor;
+                                                  x.ToolTipText = strErrorText;
                                               }
                                           }, token)
                                           .ConfigureAwait(false);
@@ -1497,7 +1449,7 @@ namespace Chummer
                 }
             }
             else if (objWatchNode != null)
-                await treCharacterList.DoThreadSafeAsync(() => objWatchNode.Remove(), token).ConfigureAwait(false);
+                await objWatchNode.DoThreadSafeAsync(x => x.Remove(), token).ConfigureAwait(false);
 
             token.ThrowIfCancellationRequested();
 
@@ -1521,15 +1473,8 @@ namespace Chummer
                     token.ThrowIfCancellationRequested();
                     if (s == "Watch")
                         continue;
-                    if (objWatchNode.TreeView != null)
-                    {
-                        if (objWatchNode.TreeView.IsDisposed)
-                            continue;
-                        await objWatchNode.TreeView.DoThreadSafeAsync(
-                            () => objWatchNode.Nodes.Add(new TreeNode(s) { Tag = s, ImageIndex = 7, SelectedImageIndex = 7 }), token).ConfigureAwait(false);
-                    }
-                    else
-                        objWatchNode.Nodes.Add(new TreeNode(s) { Tag = s, ImageIndex = 7, SelectedImageIndex = 7 });
+                    await objWatchNode.DoThreadSafeAsync(
+                        x => x.Nodes.Add(new TreeNode(s) { Tag = s, ImageIndex = 7, SelectedImageIndex = 7 }), token).ConfigureAwait(false);
                 }
 
                 foreach (KeyValuePair<TreeNode, string> kvtNode in dicWatchNodes.OrderBy(x => x.Key.Text))
@@ -1537,14 +1482,7 @@ namespace Chummer
                     token.ThrowIfCancellationRequested();
                     if (kvtNode.Value == "Watch")
                     {
-                        if (objWatchNode.TreeView != null)
-                        {
-                            if (objWatchNode.TreeView.IsDisposed)
-                                continue;
-                            await objWatchNode.TreeView.DoThreadSafeAsync(() => objWatchNode.Nodes.Add(kvtNode.Key), token).ConfigureAwait(false);
-                        }
-                        else
-                            objWatchNode.Nodes.Add(kvtNode.Key);
+                        await objWatchNode.DoThreadSafeAsync(x => x.Nodes.Add(kvtNode.Key), token).ConfigureAwait(false);
                     }
                     else
                     {
@@ -1559,17 +1497,10 @@ namespace Chummer
                                 strTag = await objCache.GetFilePathAsync(token).ConfigureAwait(false);
                             }
                             else
-                                strTag = objNode.Tag.ToString();
+                                strTag = objNode.Tag?.ToString() ?? string.Empty;
                             if (strTag != kvtNode.Value)
                                 continue;
-                            if (objWatchNode.TreeView != null)
-                            {
-                                if (objWatchNode.TreeView.IsDisposed)
-                                    continue;
-                                await objWatchNode.TreeView.DoThreadSafeAsync(() => objWatchNode.Nodes.Add(kvtNode.Key), token).ConfigureAwait(false);
-                            }
-                            else
-                                objNode.Nodes.Add(kvtNode.Key);
+                            await objNode.DoThreadSafeAsync(x => x.Nodes.Add(kvtNode.Key), token).ConfigureAwait(false);
                         }
                     }
                 }

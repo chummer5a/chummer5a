@@ -11986,7 +11986,6 @@ namespace Chummer
                 return;
 
             TreeView treViewToUse = e.Node.TreeView;
-
             try
             {
                 CursorWait objCursorWait = await CursorWait.NewAsync(this, token: GenericToken).ConfigureAwait(false);

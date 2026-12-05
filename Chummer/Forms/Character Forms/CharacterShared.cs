@@ -1957,20 +1957,11 @@ namespace Chummer
                 await SetDirty(true, token).ConfigureAwait(false);
                 strNotes = (await objNotes.GetNotesAsync(token).ConfigureAwait(false)).WordWrap();
                 objColor = await objNotes.GetPreferredColorAsync(token).ConfigureAwait(false);
-                TreeView treView = treNode.TreeView;
-                if (treView != null)
+                await treNode.DoThreadSafeAsync(x =>
                 {
-                    await treView.DoThreadSafeAsync(() =>
-                    {
-                        treNode.ForeColor = objColor;
-                        treNode.ToolTipText = strNotes;
-                    }, token).ConfigureAwait(false);
-                }
-                else
-                {
-                    treNode.ForeColor = objColor;
-                    treNode.ToolTipText = strNotes;
-                }
+                    x.ForeColor = objColor;
+                    x.ToolTipText = strNotes;
+                }, token).ConfigureAwait(false);
             }
             finally
             {
@@ -10231,7 +10222,9 @@ namespace Chummer
 
             TreeView treOwningTree = objNode.TreeView;
             TreeNode objParent = objNode.Parent;
-            TreeNodeCollection lstNodes = objParent?.Nodes ?? treOwningTree?.Nodes;
+            TreeNodeCollection lstNodes = objParent?.Nodes ?? (treOwningTree != null
+                ? await treOwningTree.DoThreadSafeFuncAsync(x => x.Nodes, token).ConfigureAwait(false)
+                : null);
 
             if (lstNodes == null)
                 return;
@@ -10241,11 +10234,12 @@ namespace Chummer
                 SkipUpdate = true;
                 try
                 {
-                    List<ICanSort> lstSorted = treOwningTree != null
-                        ? await treOwningTree.DoThreadSafeFuncAsync(
-                                () => lstNodes.Cast<TreeNode>().Select(n => n.Tag).OfType<ICanSort>().ToList(), token)
-                            .ConfigureAwait(false)
-                        : lstNodes.Cast<TreeNode>().Select(n => n.Tag).OfType<ICanSort>().ToList();
+                    List<ICanSort> lstSorted = new List<ICanSort>(lstNodes.Count);
+                    foreach (TreeNode objLoop in lstNodes)
+                    {
+                        if (objLoop.Tag is ICanSort objLoopSortable)
+                            lstSorted.Add(objLoopSortable);
+                    }
 
                     // Anything that can't be sorted gets sent to the front of the list, so subtract that number from our new
                     // sorting index and make sure we're still inside the array
@@ -11365,9 +11359,9 @@ namespace Chummer
 
                                 foreach (TreeNode objOldParent in lstOldParents)
                                 {
-                                    if (objOldParent.GetNodeCount(false) == 0 && objOldParent.TreeView != null)
+                                    if (objOldParent.GetNodeCount(false) == 0)
                                     {
-                                        await objOldParent.TreeView.DoThreadSafeAsync(() => objOldParent.Remove(), token).ConfigureAwait(false);
+                                        await objOldParent.DoThreadSafeAsync(x => x.Remove(), token).ConfigureAwait(false);
                                     }
                                 }
 
@@ -11696,9 +11690,9 @@ namespace Chummer
 
                                 foreach (TreeNode objOldParent in lstOldParents)
                                 {
-                                    if (objOldParent.GetNodeCount(false) == 0 && objOldParent.TreeView != null)
+                                    if (objOldParent.GetNodeCount(false) == 0)
                                     {
-                                        await objOldParent.TreeView.DoThreadSafeAsync(() => objOldParent.Remove(), token).ConfigureAwait(false);
+                                        await objOldParent.DoThreadSafeAsync(x => x.Remove(), token).ConfigureAwait(false);
                                     }
                                 }
                             }

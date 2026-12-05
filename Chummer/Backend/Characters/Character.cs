@@ -17724,15 +17724,9 @@ namespace Chummer
                 switch (objNewParent.Tag)
                 {
                     case Location objLocation:
-                        if (nodeToMove.TreeView != null)
-                            nodeToMove.TreeView.DoThreadSafe(nodeToMove.Remove, token);
-                        else
-                            nodeToMove.Remove();
+                        nodeToMove.DoThreadSafe(x => x.Remove(), token);
                         objGear.Location = objLocation;
-                        if (objNewParent.TreeView != null)
-                            objNewParent.TreeView.DoThreadSafe(() => objNewParent.Nodes.Insert(0, nodeToMove), token);
-                        else
-                            objNewParent.Nodes.Insert(0, nodeToMove);
+                        objNewParent.DoThreadSafe(x => x.Nodes.Insert(0, nodeToMove), token);
                         break;
 
                     case string _:
@@ -17769,16 +17763,10 @@ namespace Chummer
                 switch (objNewParent.Tag)
                 {
                     case Location objLocation:
-                        if (nodeToMove.TreeView != null)
-                            await nodeToMove.TreeView.DoThreadSafeAsync(nodeToMove.Remove, token).ConfigureAwait(false);
-                        else
-                            nodeToMove.Remove();
+                        await nodeToMove.DoThreadSafeAsync(x => x.Remove(), token).ConfigureAwait(false);
                         objGear.Location = objLocation;
-                        if (objNewParent.TreeView != null)
-                            await objNewParent.TreeView.DoThreadSafeAsync(() =>
-                                objNewParent.Nodes.Insert(0, nodeToMove), token).ConfigureAwait(false);
-                        else
-                            objNewParent.Nodes.Insert(0, nodeToMove);
+                        await objNewParent.DoThreadSafeAsync(x =>
+                            x.Nodes.Insert(0, nodeToMove), token).ConfigureAwait(false);
                         break;
 
                     case string _:
@@ -17926,15 +17914,9 @@ namespace Chummer
                 switch (objNewParent.Tag)
                 {
                     case Location objLocation:
-                        if (nodeToMove.TreeView != null)
-                            nodeToMove.TreeView.DoThreadSafe(nodeToMove.Remove, token);
-                        else
-                            nodeToMove.Remove();
+                        nodeToMove.DoThreadSafe(x => x.Remove(), token);
                         objArmor.Location = objLocation;
-                        if (objNewParent.TreeView != null)
-                            objNewParent.TreeView.DoThreadSafe(() => objNewParent.Nodes.Insert(0, nodeToMove), token);
-                        else
-                            objNewParent.Nodes.Insert(0, nodeToMove);
+                        objNewParent.DoThreadSafe(x => x.Nodes.Insert(0, nodeToMove), token);
                         break;
 
                     case string _:
@@ -17971,15 +17953,9 @@ namespace Chummer
                 switch (objNewParent.Tag)
                 {
                     case Location objLocation:
-                        if (nodeToMove.TreeView != null)
-                            await nodeToMove.TreeView.DoThreadSafeAsync(nodeToMove.Remove, token).ConfigureAwait(false);
-                        else
-                            nodeToMove.Remove();
+                        await nodeToMove.DoThreadSafeAsync(x => x.Remove(), token).ConfigureAwait(false);
                         objArmor.Location = objLocation;
-                        if (objNewParent.TreeView != null)
-                            await objNewParent.TreeView.DoThreadSafeAsync(() => objNewParent.Nodes.Insert(0, nodeToMove), token).ConfigureAwait(false);
-                        else
-                            objNewParent.Nodes.Insert(0, nodeToMove);
+                        await objNewParent.DoThreadSafeAsync(x => x.Nodes.Insert(0, nodeToMove), token).ConfigureAwait(false);
                         break;
 
                     case string _:
@@ -18067,15 +18043,9 @@ namespace Chummer
                 switch (objNewParent.Tag)
                 {
                     case Location objLocation:
-                        if (nodeToMove.TreeView != null)
-                            nodeToMove.TreeView.DoThreadSafe(nodeToMove.Remove, token);
-                        else
-                            nodeToMove.Remove();
+                        nodeToMove.DoThreadSafe(x => x.Remove(), token);
                         objWeapon.Location = objLocation;
-                        if (objNewParent.TreeView != null)
-                            objNewParent.TreeView.DoThreadSafe(() => objNewParent.Nodes.Insert(0, nodeToMove), token);
-                        else
-                            objNewParent.Nodes.Insert(0, nodeToMove);
+                        objNewParent.DoThreadSafe(x => x.Nodes.Insert(0, nodeToMove), token);
                         break;
 
                     case string _:
@@ -18112,15 +18082,9 @@ namespace Chummer
                 switch (objNewParent.Tag)
                 {
                     case Location objLocation:
-                        if (nodeToMove.TreeView != null)
-                            await nodeToMove.TreeView.DoThreadSafeAsync(nodeToMove.Remove, token).ConfigureAwait(false);
-                        else
-                            nodeToMove.Remove();
+                        await nodeToMove.DoThreadSafeAsync(x => x.Remove(), token).ConfigureAwait(false);
                         objWeapon.Location = objLocation;
-                        if (objNewParent.TreeView != null)
-                            await objNewParent.TreeView.DoThreadSafeAsync(() => objNewParent.Nodes.Insert(0, nodeToMove), token).ConfigureAwait(false);
-                        else
-                            objNewParent.Nodes.Insert(0, nodeToMove);
+                        await objNewParent.DoThreadSafeAsync(x => x.Nodes.Insert(0, nodeToMove), token).ConfigureAwait(false);
                         break;
 
                     case string _:
@@ -18208,15 +18172,9 @@ namespace Chummer
                 switch (objNewParent.Tag)
                 {
                     case Location objLocation:
-                        if (nodeToMove.TreeView != null)
-                            nodeToMove.TreeView.DoThreadSafe(nodeToMove.Remove, token);
-                        else
-                            nodeToMove.Remove();
+                        nodeToMove.DoThreadSafe(x => x.Remove(), token);
                         objVehicle.Location = objLocation;
-                        if (objNewParent.TreeView != null)
-                            objNewParent.TreeView.DoThreadSafe(() => objNewParent.Nodes.Insert(0, nodeToMove), token);
-                        else
-                            objNewParent.Nodes.Insert(0, nodeToMove);
+                        objNewParent.DoThreadSafe(x => x.Nodes.Insert(0, nodeToMove), token);
                         break;
 
                     case string _:
@@ -18253,15 +18211,9 @@ namespace Chummer
                 switch (objNewParent.Tag)
                 {
                     case Location objLocation:
-                        if (nodeToMove.TreeView != null)
-                            await nodeToMove.TreeView.DoThreadSafeAsync(nodeToMove.Remove, token).ConfigureAwait(false);
-                        else
-                            nodeToMove.Remove();
+                        await nodeToMove.DoThreadSafeAsync(x => x.Remove(), token).ConfigureAwait(false);
                         objVehicle.Location = objLocation;
-                        if (objNewParent.TreeView != null)
-                            await objNewParent.TreeView.DoThreadSafeAsync(() => objNewParent.Nodes.Insert(0, nodeToMove), token).ConfigureAwait(false);
-                        else
-                            objNewParent.Nodes.Insert(0, nodeToMove);
+                        await objNewParent.DoThreadSafeAsync(x => x.Nodes.Insert(0, nodeToMove), token).ConfigureAwait(false);
                         break;
 
                     case string _:

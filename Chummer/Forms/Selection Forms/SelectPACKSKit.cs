@@ -1005,10 +1005,7 @@ namespace Chummer
                 if (!string.IsNullOrEmpty(strExtra))
                     objChild.Text += strSpace + "×" + strExtra;
 
-                if (objParent.TreeView != null)
-                    await objParent.TreeView.DoThreadSafeAsync(() => objParent.Nodes.Add(objChild), token).ConfigureAwait(false);
-                else
-                    objParent.Nodes.Add(objChild);
+                await objParent.DoThreadSafeAsync(x => x.Nodes.Add(objChild), token).ConfigureAwait(false);
 
                 // Check for children.
                 foreach (XPathNavigator objXmlChild in objXmlGear.SelectAndCacheExpression("gears/gear", token))
@@ -1016,10 +1013,7 @@ namespace Chummer
                     await WriteGear(objXmlChild, objChild, token).ConfigureAwait(false);
                 }
 
-                if (objChild.TreeView != null)
-                    await objChild.TreeView.DoThreadSafeAsync(() => objChild.Expand(), token).ConfigureAwait(false);
-                else
-                    objChild.Expand();
+                await objChild.DoThreadSafeAsync(x => x.Expand(), token).ConfigureAwait(false);
             }
         }
 

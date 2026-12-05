@@ -887,33 +887,29 @@ namespace Chummer
         private static void ApplyColorsRecursively(TreeNode nodNode, bool blnLightMode, CancellationToken token = default)
         {
             token.ThrowIfCancellationRequested();
-            TreeView treView = nodNode.TreeView;
-            if (treView != null)
-                treView.DoThreadSafe(DoColor, token: token);
-            else
-                DoColor();
+            nodNode.DoThreadSafe(x => DoColor(x), token: token);
 
-            void DoColor()
+            void DoColor(TreeNode nodNodeInner)
             {
                 if (blnLightMode)
                 {
-                    if (nodNode.ForeColor == HasNotesColorDark)
-                        nodNode.ForeColor = HasNotesColorLight;
-                    else if (nodNode.ForeColor == GrayHasNotesColorDark)
-                        nodNode.ForeColor = GrayHasNotesColorLight;
-                    else if (nodNode.ForeColor == WindowTextDark)
-                        nodNode.ForeColor = WindowTextLight;
-                    nodNode.BackColor = WindowLight;
+                    if (nodNodeInner.ForeColor == HasNotesColorDark)
+                        nodNodeInner.ForeColor = HasNotesColorLight;
+                    else if (nodNodeInner.ForeColor == GrayHasNotesColorDark)
+                        nodNodeInner.ForeColor = GrayHasNotesColorLight;
+                    else if (nodNodeInner.ForeColor == WindowTextDark)
+                        nodNodeInner.ForeColor = WindowTextLight;
+                    nodNodeInner.BackColor = WindowLight;
                 }
                 else
                 {
-                    if (nodNode.ForeColor == HasNotesColorLight)
-                        nodNode.ForeColor = HasNotesColorDark;
-                    else if (nodNode.ForeColor == GrayHasNotesColorLight)
-                        nodNode.ForeColor = GrayHasNotesColorDark;
-                    else if (nodNode.ForeColor == WindowTextLight)
-                        nodNode.ForeColor = WindowTextDark;
-                    nodNode.BackColor = WindowDark;
+                    if (nodNodeInner.ForeColor == HasNotesColorLight)
+                        nodNodeInner.ForeColor = HasNotesColorDark;
+                    else if (nodNodeInner.ForeColor == GrayHasNotesColorLight)
+                        nodNodeInner.ForeColor = GrayHasNotesColorDark;
+                    else if (nodNodeInner.ForeColor == WindowTextLight)
+                        nodNodeInner.ForeColor = WindowTextDark;
+                    nodNodeInner.BackColor = WindowDark;
                 }
             }
             token.ThrowIfCancellationRequested();
@@ -1417,33 +1413,29 @@ namespace Chummer
 
             Color objBackColor = blnLightMode ? WindowLight : WindowDark;
 
-            TreeView treView = nodNode.TreeView;
-            if (treView != null)
-                await treView.DoThreadSafeAsync(DoColor, token).ConfigureAwait(false);
-            else
-                DoColor();
+            await nodNode.DoThreadSafeAsync(x => DoColor(x), token).ConfigureAwait(false);
 
-            void DoColor()
+            void DoColor(TreeNode nodNodeInner)
             {
                 if (blnLightMode)
                 {
-                    if (nodNode.ForeColor == HasNotesColorDark)
-                        nodNode.ForeColor = HasNotesColorLight;
-                    else if (nodNode.ForeColor == GrayHasNotesColorDark)
-                        nodNode.ForeColor = GrayHasNotesColorLight;
-                    else if (nodNode.ForeColor == WindowTextDark)
-                        nodNode.ForeColor = WindowTextLight;
+                    if (nodNodeInner.ForeColor == HasNotesColorDark)
+                        nodNodeInner.ForeColor = HasNotesColorLight;
+                    else if (nodNodeInner.ForeColor == GrayHasNotesColorDark)
+                        nodNodeInner.ForeColor = GrayHasNotesColorLight;
+                    else if (nodNodeInner.ForeColor == WindowTextDark)
+                        nodNodeInner.ForeColor = WindowTextLight;
                 }
                 else
                 {
-                    if (nodNode.ForeColor == HasNotesColorLight)
-                        nodNode.ForeColor = HasNotesColorDark;
-                    else if (nodNode.ForeColor == GrayHasNotesColorLight)
-                        nodNode.ForeColor = GrayHasNotesColorDark;
-                    else if (nodNode.ForeColor == WindowTextLight)
-                        nodNode.ForeColor = WindowTextDark;
+                    if (nodNodeInner.ForeColor == HasNotesColorLight)
+                        nodNodeInner.ForeColor = HasNotesColorDark;
+                    else if (nodNodeInner.ForeColor == GrayHasNotesColorLight)
+                        nodNodeInner.ForeColor = GrayHasNotesColorDark;
+                    else if (nodNodeInner.ForeColor == WindowTextLight)
+                        nodNodeInner.ForeColor = WindowTextDark;
                 }
-                nodNode.BackColor = objBackColor;
+                nodNodeInner.BackColor = objBackColor;
             }
 
             token.ThrowIfCancellationRequested();

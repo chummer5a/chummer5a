@@ -13029,8 +13029,8 @@ namespace Chummer
                             {
                                 string strText = await objGear.GetCurrentDisplayNameAsync(GenericToken)
                                                               .ConfigureAwait(false);
-                                await objNode.TreeView.DoThreadSafeAsync(
-                                    () => objNode.Text = strText, GenericToken).ConfigureAwait(false);
+                                await objNode.DoThreadSafeAsync(
+                                    x => x.Text = strText, GenericToken).ConfigureAwait(false);
                             }
                         }
                             break;
@@ -13088,7 +13088,7 @@ namespace Chummer
                                 {
                                     string strText = await objDrug.GetCurrentDisplayNameAsync(GenericToken)
                                         .ConfigureAwait(false);
-                                    await objNode.TreeView.DoThreadSafeAsync(() => objNode.Text = strText,
+                                    await objNode.DoThreadSafeAsync(x => x.Text = strText,
                                         GenericToken).ConfigureAwait(false);
                                 }
                             }
@@ -13160,8 +13160,8 @@ namespace Chummer
                                 {
                                     string strText = await objGear.GetCurrentDisplayNameAsync(GenericToken)
                                                                   .ConfigureAwait(false);
-                                    await objNode.TreeView.DoThreadSafeAsync(
-                                        () => objNode.Text = strText, GenericToken).ConfigureAwait(false);
+                                    await objNode.DoThreadSafeAsync(
+                                        x => x.Text = strText, GenericToken).ConfigureAwait(false);
                                 }
                             }
                         }

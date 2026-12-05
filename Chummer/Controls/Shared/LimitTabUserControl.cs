@@ -298,20 +298,11 @@ namespace Chummer.UI.Shared
 
             strNotes = (await objNotes.GetNotesAsync(token).ConfigureAwait(false)).WordWrap();
             objColor = await objNotes.GetPreferredColorAsync(token).ConfigureAwait(false);
-            TreeView objTreeView = treNode.TreeView;
-            if (objTreeView != null)
+            await treNode.DoThreadSafeAsync(x =>
             {
-                await objTreeView.DoThreadSafeAsync(() =>
-                {
-                    treNode.ForeColor = objColor;
-                    treNode.ToolTipText = strNotes;
-                }, token: token).ConfigureAwait(false);
-            }
-            else
-            {
-                treNode.ForeColor = objColor;
-                treNode.ToolTipText = strNotes;
-            }
+                x.ForeColor = objColor;
+                x.ToolTipText = strNotes;
+            }, token: token).ConfigureAwait(false);
             if (MakeDirty != null)
                 await MakeDirty.Invoke(this, EventArgs.Empty, token).ConfigureAwait(false);
         }
