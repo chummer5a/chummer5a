@@ -30,7 +30,7 @@ namespace Chummer
     /// <typeparam name="T">A disposable class to use as the type of object being pooled.</typeparam>
     public sealed class SafeObjectPool<T> where T : class
     {
-        private int _intNotNullHead = 0; // Helper used to get a valid item faster when a lot of items have already been fetched from the pool
+        private int _intObjectReadyHead = 0; // Helper used to get a valid item faster when a lot of items have already been fetched from the pool
         private readonly int _intPoolSize;
         private readonly T[] _aobjSwappablePool;
         private readonly T[] _aobjStoragePool; // Storage pool used only to make sure that we only return stuff that is from the pool originally
@@ -76,15 +76,16 @@ namespace Chummer
         /// </summary>
         public T Get()
         {
-            int intCurrentHead = _intNotNullHead;
+            int intCurrentHead = _intObjectReadyHead; // In case something gets returned on a different thread while we are in the middle of a Get()
+            // Note, the object ready head setup is not perfect, it's not meant to be perfect, it's meant to be fast and to keep things fast for the majority of cases
             for (int i = intCurrentHead; i < _intPoolSize; ++i)
             {
-                Interlocked.Increment(ref _intNotNullHead);
+                Interlocked.Increment(ref _intObjectReadyHead);
                 T objLoop = Interlocked.Exchange(ref _aobjSwappablePool[i], null);
                 if (objLoop != null)
                     return objLoop;
             }
-            // Don't reset the not-null head because we only want the Return() function to be able to lower its value, not Get()
+            // Don't reset the object ready head because we only want the Return() function to be able to lower its value, not Get()
             for (int i = 0; i < intCurrentHead; ++i)
             {
                 T objLoop = Interlocked.Exchange(ref _aobjSwappablePool[i], null);
@@ -127,7 +128,7 @@ namespace Chummer
                         Utils.BreakIfDebug();
                     }
                     // Because Get() can only increment this variable, we will always know that returning an object will have an index lower than the current one, so no need to check
-                    _intNotNullHead = i;
+                    _intObjectReadyHead = i;
                     return;
                 }
             }
