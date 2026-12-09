@@ -76,7 +76,7 @@ namespace Chummer
         /// </summary>
         public T Get()
         {
-            int intCurrentHead = _intObjectReadyHead; // In case something gets returned on a different thread while we are in the middle of a Get()
+            int intCurrentHead = Math.Min(_intPoolSize, _intObjectReadyHead); // In case something gets returned on a different thread while we are in the middle of a Get()
             // Note, the object ready head setup is not perfect, it's not meant to be perfect, it's meant to be fast and to keep things fast for the majority of cases
             for (int i = intCurrentHead; i < _intPoolSize; ++i)
             {
