@@ -1846,9 +1846,6 @@
       <name>Weak Immune System</name>
       <karma>-10</karma>
       <category>Negative</category>
-      <bonus>
-        <notoriety>1</notoriety>
-      </bonus>
       <forbidden>
         <oneof>
           <quality>Resistance to Pathogens</quality>
