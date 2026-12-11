@@ -64,7 +64,7 @@ namespace Chummer
         }
 
         // Example: replace with your own modifiers.
-        private void ModifyItem(ITelemetry item)
+        private static void ModifyItem(ITelemetry item)
         {
             switch (item)
             {
