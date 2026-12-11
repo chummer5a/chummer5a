@@ -2345,7 +2345,7 @@ namespace Chummer.Backend.Equipment
 
                 DrugBonusCompiler.CompileResult objCompileResult =
                     DrugBonusCompiler.Compile(_objCharacter, this, token);
-                if (objCompileResult.BonusNode == null && objCompileResult.QualityNodes.Count == 0)
+                if (objCompileResult.BonusNode == null && !(objCompileResult.QualityNodes?.Count > 0))
                     return;
 
                 string strDisplayName = CurrentDisplayNameShort;
@@ -2409,7 +2409,7 @@ namespace Chummer.Backend.Equipment
 
                 DrugBonusCompiler.CompileResult objCompileResult =
                     await DrugBonusCompiler.CompileAsync(_objCharacter, this, token).ConfigureAwait(false);
-                if (objCompileResult.BonusNode == null && objCompileResult.QualityNodes.Count == 0)
+                if (objCompileResult.BonusNode == null && !(objCompileResult.QualityNodes?.Count > 0))
                     return;
 
                 string strDisplayName = await GetCurrentDisplayNameShortAsync(token).ConfigureAwait(false);
