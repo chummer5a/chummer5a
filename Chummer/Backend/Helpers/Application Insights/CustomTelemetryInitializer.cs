@@ -21,6 +21,7 @@ using System;
 using System.Diagnostics;
 using Chummer.Plugins;
 using Microsoft.ApplicationInsights.Channel;
+using Microsoft.ApplicationInsights.DataContracts;
 using Microsoft.ApplicationInsights.Extensibility;
 using NLog;
 
@@ -35,41 +36,44 @@ namespace Chummer
         //private static string Hostname =  Dns.GetHostName();
 
         [CLSCompliant(false)]
-        public void Initialize(ITelemetry telemetry)
+        public void Initialize(ITelemetry objTelemetry)
         {
-            if (telemetry == null)
-                throw new ArgumentNullException(nameof(telemetry));
-            if (telemetry.Context.GlobalProperties.ContainsKey("Milestone"))
-                telemetry.Context.GlobalProperties["Milestone"] = Utils.IsMilestoneVersion.ToString(GlobalSettings.InvariantCultureInfo);
+            if (objTelemetry == null)
+                throw new ArgumentNullException(nameof(objTelemetry));
+            TelemetryContext objContext = objTelemetry.Context;
+            if (objContext.GlobalProperties.ContainsKey("Milestone"))
+                objContext.GlobalProperties["Milestone"] = Utils.IsMilestoneVersion.ToString(GlobalSettings.InvariantCultureInfo);
             else
-                telemetry.Context.GlobalProperties.Add("Milestone", Utils.IsMilestoneVersion.ToString(GlobalSettings.InvariantCultureInfo));
+                objContext.GlobalProperties.Add("Milestone", Utils.IsMilestoneVersion.ToString(GlobalSettings.InvariantCultureInfo));
 
-            telemetry.Context.Device.OperatingSystem = Environment.OSVersion.ToString();
-            if (Properties.Settings.Default.UploadClientId == Guid.Empty
+            objContext.Device.OperatingSystem = Environment.OSVersion.ToString();
+            Properties.Settings objDefaultSettings = Properties.Settings.Default;
+            if (objDefaultSettings.UploadClientId == Guid.Empty
                 //sometimes, there are odd values stored in the UploadClientId.
-                || !Properties.Settings.Default.UploadClientId.ToString().IsGuid())
+                || !objDefaultSettings.UploadClientId.ToString().IsGuid())
             {
-                Properties.Settings.Default.UploadClientId = Guid.NewGuid();
-                Properties.Settings.Default.Save();
+                objDefaultSettings.UploadClientId = Guid.NewGuid();
+                objDefaultSettings.Save();
             }
-            telemetry.Context.Cloud.RoleInstance = Properties.Settings.Default.UploadClientId.ToString();
-            telemetry.Context.Cloud.RoleName = Properties.Settings.Default.UploadClientId.ToString();
-            telemetry.Context.Device.Id = Environment.MachineName;
-            telemetry.Context.Session.Id = Properties.Settings.Default.UploadClientId.ToString();
-            telemetry.Context.User.Id = Properties.Settings.Default.UploadClientId.ToString();
+            objContext.Cloud.RoleInstance = objDefaultSettings.UploadClientId.ToString();
+            objContext.Cloud.RoleName = objDefaultSettings.UploadClientId.ToString();
+            objContext.Device.Id = Environment.MachineName;
+            objContext.Session.Id = objDefaultSettings.UploadClientId.ToString();
+            objContext.User.Id = objDefaultSettings.UploadClientId.ToString();
 
-            telemetry.Context.Component.Version = Utils.CurrentChummerVersion.ToString();
+            objContext.Component.Version = Utils.CurrentChummerVersion.ToString();
 
             if (Debugger.IsAttached)
             {
                 //don't fill the "productive" log with garbage from debug sessions
-                telemetry.Context.InstrumentationKey = "f4b2ea1b-afe4-4bd6-9175-f5bb167a4d8b";
+                objContext.InstrumentationKey = "f4b2ea1b-afe4-4bd6-9175-f5bb167a4d8b";
             }
-            foreach (IPlugin plugin in Program.PluginLoader.MyActivePlugins)
+            ITelemetry objLoopTelemetry = objTelemetry;
+            foreach (IPlugin objPlugin in Program.PluginLoader.MyActivePlugins)
             {
                 try
                 {
-                    telemetry = plugin.SetTelemetryInitialize(telemetry);
+                    objLoopTelemetry = objPlugin.SetTelemetryInitialize(objLoopTelemetry) ?? objTelemetry;
                 }
                 catch (Exception e)
                 {

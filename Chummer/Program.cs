@@ -87,7 +87,7 @@ namespace Chummer
                                                                                   next));
                 objActiveConfiguration.TelemetryProcessorChainBuilder.Use(next =>
                                                                               new DropUserdataTelemetryProcessor(
-                                                                                  next, Environment.UserName));
+                                                                                  next));
                 objActiveConfiguration.TelemetryProcessorChainBuilder.Build();
                 return new TelemetryClient(objActiveConfiguration);
             });

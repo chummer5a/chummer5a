@@ -19,6 +19,7 @@
 
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
@@ -68,19 +69,20 @@ namespace Chummer
         {
             if (!(item is ExceptionTelemetry exceptionTelemetry))
                 return;
+            IDictionary<string, string> dicProperties = exceptionTelemetry.Properties;
             CultureInfo translateCultureInfo = GlobalSettings.InvariantCultureInfo;
             try
             {
-                if (!exceptionTelemetry.Properties.ContainsKey("Translated"))
-                    exceptionTelemetry.Properties.Add("Translated", TranslateExceptionMessage(exceptionTelemetry.Exception, translateCultureInfo));
+                if (!dicProperties.ContainsKey("Translated"))
+                    dicProperties.Add("Translated", TranslateExceptionMessage(exceptionTelemetry.Exception, translateCultureInfo));
             }
             catch (Exception ex)
             {
                 ex = ex.Demystify();
-                if (!exceptionTelemetry.Properties.ContainsKey("Message"))
-                    exceptionTelemetry.Properties.Add("Message", ex.Message);
-                if (!exceptionTelemetry.Properties.ContainsKey("Translated"))
-                    exceptionTelemetry.Properties.Add("Translated", ex.ToString());
+                if (!dicProperties.ContainsKey("Message"))
+                    dicProperties.Add("Message", ex.Message);
+                if (!dicProperties.ContainsKey("Translated"))
+                    dicProperties.Add("Translated", ex.ToString());
             }
         }
 

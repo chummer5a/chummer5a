@@ -31,7 +31,7 @@ namespace Chummer
         [CLSCompliant(false)]
         //public IOperationHolder<DependencyTelemetry> myOperationDependencyHolder { get; set; }
         //public IOperationHolder<RequestTelemetry> myOperationRequestHolder { get; set; }
-        public TelemetryClient MyTelemetryClient { get; set; }
+        public TelemetryClient MyTelemetryClient { get; private set; }
 
         [CLSCompliant(false)]
         public DependencyTelemetry MyDependencyTelemetry { get; private set; }
@@ -48,7 +48,7 @@ namespace Chummer
             PageViewOperation
         }
 
-        public OperationType MyOperationType { get; set; }
+        public OperationType MyOperationType { get; private set; }
 
         public CustomActivity(string operationName, CustomActivity parentActivity, OperationType operationType, string target) : base(operationName)
         {
@@ -66,14 +66,12 @@ namespace Chummer
             {
                 case OperationType.DependencyOperation:
                     MyDependencyTelemetry = new DependencyTelemetry(operationName, MyTelemetryTarget, null, null, DateTimeOffset.UtcNow, TimeSpan.Zero, "not disposed", true);
-                    MyDependencyTelemetry.Context.Operation.Id = Id;
-                    MyTelemetryClient.Context.Operation.Id = MyDependencyTelemetry.Context.Operation.Id;
+                    MyTelemetryClient.Context.Operation.Id = MyRequestTelemetry.Context.Operation.Id = Id;
                     break;
 
                 case OperationType.RequestOperation:
                     MyRequestTelemetry = new RequestTelemetry(operationName, DateTimeOffset.UtcNow, TimeSpan.Zero, "not disposed", true);
-                    MyRequestTelemetry.Context.Operation.Id = Id;
-                    MyTelemetryClient.Context.Operation.Id = MyRequestTelemetry.Context.Operation.Id;
+                    MyTelemetryClient.Context.Operation.Id = MyRequestTelemetry.Context.Operation.Id = Id;
                     if (!string.IsNullOrEmpty(MyTelemetryTarget) && Uri.TryCreate(MyTelemetryTarget, UriKind.Absolute, out Uri uriResult))
                         MyRequestTelemetry.Url = uriResult;
                     break;
