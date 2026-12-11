@@ -4895,12 +4895,11 @@ namespace Chummer
                             objWriter.WriteEndElement();
 
                             //Plugins
-                            IReadOnlyList<IPlugin> lstActivePlugins = Program.PluginLoader?.MyActivePlugins;
-                            if (lstActivePlugins?.Count > 0)
+                            if (Program.PluginLoader?.MyActivePlugins.Any() == true)
                             {
                                 // <plugins>
                                 objWriter.WriteStartElement("plugins");
-                                foreach (IPlugin plugin in lstActivePlugins)
+                                foreach (IPlugin plugin in Program.PluginLoader.MyActivePlugins)
                                 {
                                     try
                                     {
@@ -5646,26 +5645,23 @@ namespace Chummer
                             await objWriter.WriteEndElementAsync().ConfigureAwait(false);
 
                             //Plugins
-                            IReadOnlyList<IPlugin> lstActivePlugins = Program.PluginLoader != null
-                                ? await Program.PluginLoader.GetMyActivePluginsAsync(innerToken).ConfigureAwait(false)
-                                : null;
-                            if (lstActivePlugins?.Count > 0)
+                            if (Program.PluginLoader != null && await Program.PluginLoader.HasAnyActivePluginsAsync(innerToken).ConfigureAwait(false))
                             {
                                 // <plugins>
                                 await objWriter.WriteStartElementAsync("plugins", token: innerToken)
                                     .ConfigureAwait(false);
-                                foreach (IPlugin objPlugin in lstActivePlugins)
+                                await Program.PluginLoader.DoOverActivePluginsAsync(async (objPlugin, t) =>
                                 {
                                     try
                                     {
                                         System.Reflection.AssemblyName objPluginAssemblyName =
                                             objPlugin.GetPluginAssembly().GetName();
                                         await objWriter
-                                            .WriteStartElementAsync(objPluginAssemblyName.Name, token: innerToken)
+                                            .WriteStartElementAsync(objPluginAssemblyName.Name, token: t)
                                             .ConfigureAwait(false);
                                         await objWriter
                                             .WriteAttributeStringAsync(
-                                                "version", objPluginAssemblyName.Version.ToString(), token: innerToken)
+                                                "version", objPluginAssemblyName.Version.ToString(), token: t)
                                             .ConfigureAwait(false);
                                         await objWriter.WriteStringAsync(objPlugin.GetSaveToFileElement(this))
                                             .ConfigureAwait(false);
@@ -5676,7 +5672,7 @@ namespace Chummer
                                         Log.Warn(
                                             e, "Exception while writing saveFileElement for plugin " + objPlugin + ": ");
                                     }
-                                }
+                                }, innerToken).ConfigureAwait(false);
 
                                 //</plugins>
                                 await objWriter.WriteEndElementAsync().ConfigureAwait(false);
@@ -11097,16 +11093,27 @@ namespace Chummer
                             //Plugins
                             using (Timekeeper.StartSyncron("load_char_plugins", loadActivity))
                             {
-                                foreach (IPlugin plugin in blnSync
-                                             ? Program.PluginLoader.MyActivePlugins
-                                             : await Program.PluginLoader.GetMyActivePluginsAsync(token)
-                                                 .ConfigureAwait(false))
+                                if (blnSync)
                                 {
-                                    foreach (XmlNode objXmlPlugin in objXmlCharacter.SelectNodes("plugins/" +
-                                                 plugin.GetPluginAssembly().GetName().Name))
+                                    foreach (IPlugin plugin in Program.PluginLoader.MyActivePlugins)
                                     {
-                                        plugin.LoadFileElement(this, objXmlPlugin.InnerTextViaPool(token));
+                                        foreach (XmlNode objXmlPlugin in objXmlCharacter.SelectNodes("plugins/" +
+                                                     plugin.GetPluginAssembly().GetName().Name))
+                                        {
+                                            plugin.LoadFileElement(this, objXmlPlugin.InnerTextViaPool(token));
+                                        }
                                     }
+                                }
+                                else
+                                {
+                                    await Program.PluginLoader.DoOverActivePluginsAsync((plugin, t) =>
+                                    {
+                                        foreach (XmlNode objXmlPlugin in objXmlCharacter.SelectNodes("plugins/" +
+                                                 plugin.GetPluginAssembly().GetName().Name))
+                                        {
+                                            plugin.LoadFileElement(this, objXmlPlugin.InnerTextViaPool(t));
+                                        }
+                                    }, token).ConfigureAwait(false);
                                 }
 
                                 //Timekeeper.Finish("load_plugins");

@@ -375,6 +375,46 @@ namespace Chummer
             }
         }
 
+        public static async Task ForEachWithSideEffectsParallelAsync<T>(this IAsyncEnumerableWithSideEffects<T> objEnumerable, [NotNull] Action<T, CancellationToken> objFuncToRun, CancellationToken token = default)
+        {
+            token.ThrowIfCancellationRequested();
+            using (new FetchSafelyFromSafeObjectPool<List<Task>>(Utils.TaskListPool, out List<Task> lstTasks))
+            {
+                IEnumerator<T> objEnumerator = await objEnumerable.EnumerateWithSideEffectsAsync(token).ConfigureAwait(false);
+                try
+                {
+                    bool blnMoveNext = objEnumerator.MoveNext();
+                    while (blnMoveNext)
+                    {
+                        for (int i = 0; i < Utils.MaxParallelBatchSize && blnMoveNext; ++i)
+                        {
+                            token.ThrowIfCancellationRequested();
+                            T objCurrent = objEnumerator.Current;
+                            lstTasks.Add(Task.Run(() => objFuncToRun.Invoke(objCurrent, token), token));
+                            blnMoveNext = objEnumerator.MoveNext();
+                        }
+
+                        if (blnMoveNext)
+                        {
+                            token.ThrowIfCancellationRequested();
+                            await Task.WhenAll(lstTasks).ConfigureAwait(false);
+                            token.ThrowIfCancellationRequested();
+                            lstTasks.Clear();
+                        }
+                    }
+                    token.ThrowIfCancellationRequested();
+                    await Task.WhenAll(lstTasks).ConfigureAwait(false);
+                }
+                finally
+                {
+                    if (objEnumerator is IAsyncDisposable objAsyncDisposable)
+                        await objAsyncDisposable.DisposeAsync().ConfigureAwait(false);
+                    else
+                        objEnumerator.Dispose();
+                }
+            }
+        }
+
         public static async Task ForEachWithSideEffectsParallelAsync<T>(this IAsyncEnumerableWithSideEffects<T> objEnumerable, [NotNull] Func<T, Task> objFuncToRun, CancellationToken token = default)
         {
             token.ThrowIfCancellationRequested();
@@ -415,12 +455,62 @@ namespace Chummer
             }
         }
 
+        public static async Task ForEachWithSideEffectsParallelAsync<T>(this IAsyncEnumerableWithSideEffects<T> objEnumerable, [NotNull] Func<T, CancellationToken, Task> objFuncToRun, CancellationToken token = default)
+        {
+            token.ThrowIfCancellationRequested();
+            using (new FetchSafelyFromSafeObjectPool<List<Task>>(Utils.TaskListPool, out List<Task> lstTasks))
+            {
+                IEnumerator<T> objEnumerator = await objEnumerable.EnumerateWithSideEffectsAsync(token).ConfigureAwait(false);
+                try
+                {
+                    bool blnMoveNext = objEnumerator.MoveNext();
+                    while (blnMoveNext)
+                    {
+                        for (int i = 0; i < Utils.MaxParallelBatchSize && blnMoveNext; ++i)
+                        {
+                            token.ThrowIfCancellationRequested();
+                            T objCurrent = objEnumerator.Current;
+                            lstTasks.Add(objFuncToRun.Invoke(objCurrent, token));
+                            blnMoveNext = objEnumerator.MoveNext();
+                        }
+
+                        if (blnMoveNext)
+                        {
+                            token.ThrowIfCancellationRequested();
+                            await Task.WhenAll(lstTasks).ConfigureAwait(false);
+                            token.ThrowIfCancellationRequested();
+                            lstTasks.Clear();
+                        }
+                    }
+                    token.ThrowIfCancellationRequested();
+                    await Task.WhenAll(lstTasks).ConfigureAwait(false);
+                }
+                finally
+                {
+                    if (objEnumerator is IAsyncDisposable objAsyncDisposable)
+                        await objAsyncDisposable.DisposeAsync().ConfigureAwait(false);
+                    else
+                        objEnumerator.Dispose();
+                }
+            }
+        }
+
         public static async Task ForEachWithSideEffectsParallelAsync<T>(this Task<IAsyncEnumerableWithSideEffects<T>> tskEnumerable, [NotNull] Action<T> objFuncToRun, CancellationToken token = default)
         {
             await ForEachWithSideEffectsParallelAsync(await tskEnumerable.ConfigureAwait(false), objFuncToRun, token).ConfigureAwait(false);
         }
 
+        public static async Task ForEachWithSideEffectsParallelAsync<T>(this Task<IAsyncEnumerableWithSideEffects<T>> tskEnumerable, [NotNull] Action<T, CancellationToken> objFuncToRun, CancellationToken token = default)
+        {
+            await ForEachWithSideEffectsParallelAsync(await tskEnumerable.ConfigureAwait(false), objFuncToRun, token).ConfigureAwait(false);
+        }
+
         public static async Task ForEachWithSideEffectsParallelAsync<T>(this Task<IAsyncEnumerableWithSideEffects<T>> tskEnumerable, [NotNull] Func<T, Task> objFuncToRun, CancellationToken token = default)
+        {
+            await ForEachWithSideEffectsParallelAsync(await tskEnumerable.ConfigureAwait(false), objFuncToRun, token).ConfigureAwait(false);
+        }
+
+        public static async Task ForEachWithSideEffectsParallelAsync<T>(this Task<IAsyncEnumerableWithSideEffects<T>> tskEnumerable, [NotNull] Func<T, CancellationToken, Task> objFuncToRun, CancellationToken token = default)
         {
             await ForEachWithSideEffectsParallelAsync(await tskEnumerable.ConfigureAwait(false), objFuncToRun, token).ConfigureAwait(false);
         }

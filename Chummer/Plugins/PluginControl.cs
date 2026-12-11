@@ -361,15 +361,13 @@ namespace Chummer.Plugins
                         }
                     }
 
-                    if (MyPlugins.Count == 0)
+                    if (MyPluginsList.Count == 0)
                     {
                         throw new ArgumentException("No plugins found in " + path + ".");
                     }
 
-                    IReadOnlyList<IPlugin> lstActivePlugins = MyActivePlugins;
-                    Log.Info("Plugins found: " + MyPlugins.Count.ToString(GlobalSettings.InvariantCultureInfo) + Environment.NewLine + "Plugins active: "
-                             + lstActivePlugins.Count.ToString(GlobalSettings.InvariantCultureInfo));
-                    foreach (IPlugin plugin in lstActivePlugins)
+                    int intPluginsActive = 0;
+                    foreach (IPlugin plugin in MyActivePlugins)
                     {
                         try
                         {
@@ -389,7 +387,10 @@ namespace Chummer.Plugins
                             throw;
 #endif
                         }
+                        ++intPluginsActive;
                     }
+                    Log.Info("Plugins active: " + intPluginsActive.ToString(GlobalSettings.InvariantCultureInfo)
+                        + " of " + MyPluginsList.Count.ToString(GlobalSettings.InvariantCultureInfo));
 
                     Log.Info("Initializing Plugins finished.");
                 }
@@ -411,7 +412,7 @@ namespace Chummer.Plugins
         }
 
         [ImportMany(typeof(IPlugin))]
-        public ThreadSafeList<IPlugin> MyPlugins
+        public ThreadSafeList<IPlugin> MyPluginsList
         {
             get
             {
@@ -420,44 +421,279 @@ namespace Chummer.Plugins
             }
         }
 
-        public IReadOnlyList<IPlugin> MyActivePlugins
+        public IEnumerable<IPlugin> MyPlugins
         {
             get
             {
-                if (!GlobalSettings.PluginsEnabled)
-                    return Array.Empty<IPlugin>();
-                using (LockObject.EnterReadLock())
+                using (LockObject.EnterUpgradeableReadLock())
                 {
-                    List<IPlugin> result = new List<IPlugin>(MyPlugins.Count);
-                    foreach (IPlugin plugin in MyPlugins)
+                    foreach (IPlugin plugin in _lstMyPlugins.AsEnumerableWithSideEffects())
                     {
-                        if (!GlobalSettings.PluginsEnabledDic.TryGetValue(plugin.ToString(), out bool enabled)
-                            || enabled)
-                            result.Add(plugin);
+                        yield return plugin;
                     }
-
-                    return result;
                 }
             }
         }
 
-        public async Task<IReadOnlyList<IPlugin>> GetMyActivePluginsAsync(CancellationToken token = default)
+        public IEnumerable<IPlugin> MyActivePlugins
         {
+            get
+            {
+                if (!GlobalSettings.PluginsEnabled)
+                    yield break;
+                foreach (IPlugin plugin in MyPlugins)
+                {
+                    if (!GlobalSettings.PluginsEnabledDic.TryGetValue(plugin.ToString(), out bool enabled)
+                        || enabled)
+                        yield return plugin;
+                }
+            }
+        }
+
+        public async Task<List<IPlugin>> GetMyActivePluginsListAsync(CancellationToken token = default)
+        {
+            token.ThrowIfCancellationRequested();
             if (!GlobalSettings.PluginsEnabled)
-                return Array.Empty<IPlugin>();
+                return new List<IPlugin>();
             IAsyncDisposable objLocker = await LockObject.EnterReadLockAsync(token).ConfigureAwait(false);
             try
             {
                 token.ThrowIfCancellationRequested();
-                List<IPlugin> result = new List<IPlugin>(await MyPlugins.GetCountAsync(token).ConfigureAwait(false));
-                await MyPlugins.ForEachAsync(plugin =>
+                ThreadSafeList<IPlugin> lstMyPlugins = MyPluginsList;
+                List<IPlugin> lstReturn = new List<IPlugin>(await lstMyPlugins.GetCountAsync(token).ConfigureAwait(false));
+                await lstMyPlugins.ForEachAsync(plugin =>
                 {
                     if (!GlobalSettings.PluginsEnabledDic.TryGetValue(plugin.ToString(), out bool blnEnabled)
                         || blnEnabled)
-                        result.Add(plugin);
+                        lstReturn.Add(plugin);
                 }, token).ConfigureAwait(false);
 
-                return result;
+                return lstReturn;
+            }
+            finally
+            {
+                await objLocker.DisposeAsync().ConfigureAwait(false);
+            }
+        }
+
+        public async Task<bool> HasAnyActivePluginsAsync(CancellationToken token = default)
+        {
+            if (!GlobalSettings.PluginsEnabled)
+                return false;
+            IAsyncDisposable objLocker = await LockObject.EnterReadLockAsync(token).ConfigureAwait(false);
+            try
+            {
+                token.ThrowIfCancellationRequested();
+                return await MyPluginsList.AnyAsync(plugin =>
+                    !GlobalSettings.PluginsEnabledDic.TryGetValue(plugin.ToString(), out bool blnEnabled) || blnEnabled,
+                    token).ConfigureAwait(false);
+            }
+            finally
+            {
+                await objLocker.DisposeAsync().ConfigureAwait(false);
+            }
+        }
+
+        public async Task<int> GetIndexOfActivePluginAsync(IPlugin objPlugin, CancellationToken token = default)
+        {
+            if (!GlobalSettings.PluginsEnabled)
+                return -1;
+            IAsyncDisposable objLocker = await LockObject.EnterReadLockAsync(token).ConfigureAwait(false);
+            try
+            {
+                token.ThrowIfCancellationRequested();
+                int intIndex = -1;
+                bool blnFound = false;
+                await MyPluginsList.ForEachWithBreakAsync(plugin =>
+                {
+                    if (!GlobalSettings.PluginsEnabledDic.TryGetValue(plugin.ToString(), out bool blnEnabled) || blnEnabled)
+                    {
+                        ++intIndex;
+                        if (plugin == objPlugin)
+                        {
+                            blnFound = true;
+                            return true;
+                        }
+                    }
+                    return true;
+                }, token).ConfigureAwait(false);
+                return blnFound ? intIndex : -1;
+            }
+            finally
+            {
+                await objLocker.DisposeAsync().ConfigureAwait(false);
+            }
+        }
+
+        public async Task DoOverActivePluginsAsync(Action<IPlugin> funcToRun, CancellationToken token = default)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!GlobalSettings.PluginsEnabled)
+                return;
+            IAsyncDisposable objLocker = await LockObject.EnterUpgradeableReadLockAsync(token).ConfigureAwait(false);
+            try
+            {
+                token.ThrowIfCancellationRequested();
+                await MyPluginsList.ForEachWithSideEffectsAsync(plugin =>
+                {
+                    if (!GlobalSettings.PluginsEnabledDic.TryGetValue(plugin.ToString(), out bool blnEnabled)
+                        || blnEnabled)
+                        funcToRun(plugin);
+                }, token).ConfigureAwait(false);
+            }
+            finally
+            {
+                await objLocker.DisposeAsync().ConfigureAwait(false);
+            }
+        }
+
+        public async Task DoOverActivePluginsAsync(Action<IPlugin, CancellationToken> funcToRun, CancellationToken token = default)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!GlobalSettings.PluginsEnabled)
+                return;
+            IAsyncDisposable objLocker = await LockObject.EnterUpgradeableReadLockAsync(token).ConfigureAwait(false);
+            try
+            {
+                token.ThrowIfCancellationRequested();
+                await MyPluginsList.ForEachWithSideEffectsAsync((plugin, t) =>
+                {
+                    if (!GlobalSettings.PluginsEnabledDic.TryGetValue(plugin.ToString(), out bool blnEnabled)
+                        || blnEnabled)
+                        funcToRun(plugin, t);
+                }, token).ConfigureAwait(false);
+            }
+            finally
+            {
+                await objLocker.DisposeAsync().ConfigureAwait(false);
+            }
+        }
+
+        public async Task DoOverActivePluginsAsync(Func<IPlugin, Task> funcToRun, CancellationToken token = default)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!GlobalSettings.PluginsEnabled)
+                return;
+            IAsyncDisposable objLocker = await LockObject.EnterUpgradeableReadLockAsync(token).ConfigureAwait(false);
+            try
+            {
+                token.ThrowIfCancellationRequested();
+                await MyPluginsList.ForEachWithSideEffectsAsync(async plugin =>
+                {
+                    if (!GlobalSettings.PluginsEnabledDic.TryGetValue(plugin.ToString(), out bool blnEnabled)
+                        || blnEnabled)
+                        await funcToRun(plugin).ConfigureAwait(false);
+                }, token).ConfigureAwait(false);
+            }
+            finally
+            {
+                await objLocker.DisposeAsync().ConfigureAwait(false);
+            }
+        }
+
+        public async Task DoOverActivePluginsAsync(Func<IPlugin, CancellationToken, Task> funcToRun, CancellationToken token = default)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!GlobalSettings.PluginsEnabled)
+                return;
+            IAsyncDisposable objLocker = await LockObject.EnterUpgradeableReadLockAsync(token).ConfigureAwait(false);
+            try
+            {
+                token.ThrowIfCancellationRequested();
+                await MyPluginsList.ForEachWithSideEffectsAsync(async (plugin, t) =>
+                {
+                    if (!GlobalSettings.PluginsEnabledDic.TryGetValue(plugin.ToString(), out bool blnEnabled)
+                        || blnEnabled)
+                        await funcToRun(plugin, t).ConfigureAwait(false);
+                }, token).ConfigureAwait(false);
+            }
+            finally
+            {
+                await objLocker.DisposeAsync().ConfigureAwait(false);
+            }
+        }
+
+        public async Task DoParallelOverActivePluginsAsync(Action<IPlugin> funcToRun, CancellationToken token = default)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!GlobalSettings.PluginsEnabled)
+                return;
+            IAsyncDisposable objLocker = await LockObject.EnterUpgradeableReadLockAsync(token).ConfigureAwait(false);
+            try
+            {
+                token.ThrowIfCancellationRequested();
+                await MyPluginsList.ForEachWithSideEffectsParallelAsync(plugin =>
+                {
+                    if (!GlobalSettings.PluginsEnabledDic.TryGetValue(plugin.ToString(), out bool blnEnabled)
+                        || blnEnabled)
+                        funcToRun(plugin);
+                }, token).ConfigureAwait(false);
+            }
+            finally
+            {
+                await objLocker.DisposeAsync().ConfigureAwait(false);
+            }
+        }
+
+        public async Task DoParallelOverActivePluginsAsync(Action<IPlugin, CancellationToken> funcToRun, CancellationToken token = default)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!GlobalSettings.PluginsEnabled)
+                return;
+            IAsyncDisposable objLocker = await LockObject.EnterUpgradeableReadLockAsync(token).ConfigureAwait(false);
+            try
+            {
+                token.ThrowIfCancellationRequested();
+                await MyPluginsList.ForEachWithSideEffectsParallelAsync((plugin, t) =>
+                {
+                    if (!GlobalSettings.PluginsEnabledDic.TryGetValue(plugin.ToString(), out bool blnEnabled)
+                        || blnEnabled)
+                        funcToRun(plugin, t);
+                }, token).ConfigureAwait(false);
+            }
+            finally
+            {
+                await objLocker.DisposeAsync().ConfigureAwait(false);
+            }
+        }
+
+        public async Task DoParallelOverActivePluginsAsync(Func<IPlugin, Task> funcToRun, CancellationToken token = default)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!GlobalSettings.PluginsEnabled)
+                return;
+            IAsyncDisposable objLocker = await LockObject.EnterUpgradeableReadLockAsync(token).ConfigureAwait(false);
+            try
+            {
+                token.ThrowIfCancellationRequested();
+                await MyPluginsList.ForEachWithSideEffectsParallelAsync(async plugin =>
+                {
+                    if (!GlobalSettings.PluginsEnabledDic.TryGetValue(plugin.ToString(), out bool blnEnabled)
+                        || blnEnabled)
+                        await funcToRun(plugin).ConfigureAwait(false);
+                }, token).ConfigureAwait(false);
+            }
+            finally
+            {
+                await objLocker.DisposeAsync().ConfigureAwait(false);
+            }
+        }
+
+        public async Task DoParallelOverActivePluginsAsync(Func<IPlugin, CancellationToken, Task> funcToRun, CancellationToken token = default)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!GlobalSettings.PluginsEnabled)
+                return;
+            IAsyncDisposable objLocker = await LockObject.EnterUpgradeableReadLockAsync(token).ConfigureAwait(false);
+            try
+            {
+                token.ThrowIfCancellationRequested();
+                await MyPluginsList.ForEachWithSideEffectsParallelAsync(async (plugin, t) =>
+                {
+                    if (!GlobalSettings.PluginsEnabledDic.TryGetValue(plugin.ToString(), out bool blnEnabled)
+                        || blnEnabled)
+                        await funcToRun(plugin, t).ConfigureAwait(false);
+                }, token).ConfigureAwait(false);
             }
             finally
             {
@@ -559,16 +795,16 @@ namespace Chummer.Plugins
             try
             {
                 token.ThrowIfCancellationRequested();
-                foreach (IPlugin plugin in await GetMyActivePluginsAsync(token).ConfigureAwait(false))
+                await DoOverActivePluginsAsync(async (plugin, t) =>
                 {
                     using (Timekeeper.StartSyncron("load_plugin_GetTabPage_Career_" + plugin,
                                                        parentActivity,
                                                        CustomActivity.OperationType.DependencyOperation,
                                                        plugin.ToString()))
                     {
-                        ICollection<TabPage> pages = await plugin.GetTabPages(frmCareer, token).ConfigureAwait(false);
+                        ICollection<TabPage> pages = await plugin.GetTabPages(frmCareer, t).ConfigureAwait(false);
                         if (pages == null)
-                            continue;
+                            return;
                         foreach (TabPage page in pages)
                         {
                             if (page != null)
@@ -577,11 +813,11 @@ namespace Chummer.Plugins
                                 {
                                     if (!x.TabCharacterTabs.TabPages.Contains(page))
                                         x.TabCharacterTabs.TabPages.Add(page);
-                                }, token).ConfigureAwait(false);
+                                }, t).ConfigureAwait(false);
                             }
                         }
                     }
-                }
+                }, token).ConfigureAwait(false);
             }
             finally
             {
@@ -596,15 +832,15 @@ namespace Chummer.Plugins
             try
             {
                 token.ThrowIfCancellationRequested();
-                foreach (IPlugin plugin in await GetMyActivePluginsAsync(token).ConfigureAwait(false))
+                await DoOverActivePluginsAsync(async (plugin, t) =>
                 {
                     using (Timekeeper.StartSyncron("load_plugin_GetTabPage_Create_" + plugin, parentActivity,
                                                        CustomActivity.OperationType.DependencyOperation,
                                                        plugin.ToString()))
                     {
-                        ICollection<TabPage> pages = await plugin.GetTabPages(frmCreate, token).ConfigureAwait(false);
+                        ICollection<TabPage> pages = await plugin.GetTabPages(frmCreate, t).ConfigureAwait(false);
                         if (pages == null)
-                            continue;
+                            return;
                         foreach (TabPage page in pages)
                         {
                             if (page != null)
@@ -613,11 +849,11 @@ namespace Chummer.Plugins
                                 {
                                     if (!x.TabCharacterTabs.TabPages.Contains(page))
                                         x.TabCharacterTabs.TabPages.Add(page);
-                                }, token).ConfigureAwait(false);
+                                }, t).ConfigureAwait(false);
                             }
                         }
                     }
-                }
+                }, token).ConfigureAwait(false);
             }
             finally
             {
@@ -632,7 +868,7 @@ namespace Chummer.Plugins
             try
             {
                 token.ThrowIfCancellationRequested();
-                foreach (IPlugin plugin in await GetMyActivePluginsAsync(token).ConfigureAwait(false))
+                await DoOverActivePluginsAsync(async (plugin, t) =>
                 {
                     using (Timekeeper.StartSyncron("load_plugin_GetMenuItems_" + plugin,
                                                        parentActivity,
@@ -640,9 +876,9 @@ namespace Chummer.Plugins
                                                        plugin.ToString()))
                     {
                         ICollection<ToolStripMenuItem> menuitems
-                            = await plugin.GetMenuItems(menu, token).ConfigureAwait(false);
+                            = await plugin.GetMenuItems(menu, t).ConfigureAwait(false);
                         if (menuitems == null)
-                            continue;
+                            return;
                         foreach (ToolStripMenuItem plugInMenu in menuitems)
                         {
                             if (plugInMenu != null)
@@ -651,11 +887,11 @@ namespace Chummer.Plugins
                                 {
                                     if (!menu.DropDownItems.Contains(plugInMenu))
                                         menu.DropDownItems.Add(plugInMenu);
-                                }, token).ConfigureAwait(false);
+                                }, t).ConfigureAwait(false);
                             }
                         }
                     }
-                }
+                }, token).ConfigureAwait(false);
             }
             finally
             {
@@ -672,7 +908,7 @@ namespace Chummer.Plugins
             {
                 foreach (IPlugin plugin in MyPlugins)
                     plugin.Dispose();
-                MyPlugins.Dispose();
+                MyPluginsList.Dispose();
 
                 Interlocked.Exchange(ref _objWatcher, null)?.Dispose();
                 _container?.Dispose();
@@ -696,7 +932,7 @@ namespace Chummer.Plugins
         {
             if (disposing)
             {
-                await MyPlugins.ForEachAsync(async plugin =>
+                await MyPluginsList.ForEachAsync(async plugin =>
                 {
                     // ReSharper disable once SuspiciousTypeConversion.Global
                     if (plugin is IAsyncDisposable objAsyncPlugin)
@@ -705,7 +941,7 @@ namespace Chummer.Plugins
                         plugin.Dispose();
                 }).ConfigureAwait(false);
 
-                await MyPlugins.DisposeAsync().ConfigureAwait(false);
+                await MyPluginsList.DisposeAsync().ConfigureAwait(false);
 
                 Interlocked.Exchange(ref _objWatcher, null)?.Dispose();
                 _container?.Dispose();

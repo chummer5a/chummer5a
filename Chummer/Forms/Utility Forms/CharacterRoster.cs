@@ -426,12 +426,9 @@ namespace Chummer
                     try
                     {
                         await Task.WhenAll(tskNewRecentlyUsedsRefresh, tskNewWatchFolderRefresh).ConfigureAwait(false);
-                        IReadOnlyList<IPlugin> lstPlugins = await Program.PluginLoader
-                                     .GetMyActivePluginsAsync(objTempToken)
-                                     .ConfigureAwait(false);
-                        if (lstPlugins.Count > 0)
+                        if (Program.PluginLoader != null && await Program.PluginLoader.HasAnyActivePluginsAsync(objTempToken).ConfigureAwait(false))
                         {
-                            await ParallelExtensions.ForEachAsync(lstPlugins, RefreshPluginNodesAsync, objTempToken).ConfigureAwait(false);
+                            await Program.PluginLoader.DoParallelOverActivePluginsAsync(RefreshPluginNodesAsync, objTempToken).ConfigureAwait(false);
                         }
                     }
                     catch (OperationCanceledException)
@@ -1548,8 +1545,7 @@ namespace Chummer
             {
                 token.ThrowIfCancellationRequested();
                 int intNodeOffset
-                    = (await Program.PluginLoader.GetMyActivePluginsAsync(token).ConfigureAwait(false)).IndexOf(
-                        objPluginToRefresh);
+                    = await Program.PluginLoader.GetIndexOfActivePluginAsync(objPluginToRefresh, token).ConfigureAwait(false);
                 if (intNodeOffset >= 0)
                 {
                     Log.Info("Starting new Task to get CharacterRosterTreeNodes for plugin:" + objPluginToRefresh);
@@ -2580,12 +2576,9 @@ namespace Chummer
                         .ConfigureAwait(false);
                 }
 
-                foreach (IPlugin plugin in await Program.PluginLoader.GetMyActivePluginsAsync(_objGenericToken)
-                                                        .ConfigureAwait(false))
-                {
-                    await this.DoThreadSafeAsync(() => plugin.SetCharacterRosterNode(e.Node), token: _objGenericToken)
-                              .ConfigureAwait(false);
-                }
+                await Program.PluginLoader.DoOverActivePluginsAsync((plugin, t) =>
+                    this.DoThreadSafeAsync(() => plugin.SetCharacterRosterNode(e.Node), token: t),
+                    _objGenericToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {

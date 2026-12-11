@@ -1070,41 +1070,53 @@ namespace Chummer
 
         private async void clbPlugins_VisibleChanged(object _, EventArgs e)
         {
-            await clbPlugins.DoThreadSafeAsync(x => x.Items.Clear()).ConfigureAwait(false);
-            if (await Program.PluginLoader.MyPlugins.GetCountAsync().ConfigureAwait(false) == 0)
+            ThreadSafeList<IPlugin> lstMyPlugins = Program.PluginLoader.MyPluginsList;
+            if (await lstMyPlugins.GetCountAsync().ConfigureAwait(false) == 0)
+            {
+                await clbPlugins.DoThreadSafeAsync(x => x.Items.Clear()).ConfigureAwait(false);
                 return;
+            }
             CursorWait objCursorWait = await CursorWait.NewAsync(this).ConfigureAwait(false);
             try
             {
-                await Program.PluginLoader.MyPlugins.ForEachAsync(async objPlugin =>
+                await clbPlugins.DoThreadSafeAsync(x => x.SuspendLayout()).ConfigureAwait(false);
+                try
                 {
-                    try
+                    await clbPlugins.DoThreadSafeAsync(x => x.Items.Clear()).ConfigureAwait(false);
+                    await lstMyPlugins.ForEachAsync(async objPlugin =>
                     {
-                        await Program.MainForm.DoThreadSafeAsync(objPlugin.CustomInitialize)
-                                     .ConfigureAwait(false);
-                        if (GlobalSettings.PluginsEnabledDic.TryGetValue(objPlugin.ToString(), out bool blnChecked))
+                        try
                         {
-                            await clbPlugins.DoThreadSafeAsync(x => x.Items.Add(objPlugin, blnChecked))
-                                            .ConfigureAwait(false);
+                            await Program.MainForm.DoThreadSafeAsync(objPlugin.CustomInitialize)
+                                         .ConfigureAwait(false);
+                            if (GlobalSettings.PluginsEnabledDic.TryGetValue(objPlugin.ToString(), out bool blnChecked))
+                            {
+                                await clbPlugins.DoThreadSafeAsync(x => x.Items.Add(objPlugin, blnChecked))
+                                                .ConfigureAwait(false);
+                            }
+                            else
+                            {
+                                await clbPlugins.DoThreadSafeAsync(x => x.Items.Add(objPlugin)).ConfigureAwait(false);
+                            }
                         }
-                        else
+                        catch (ApplicationException ae)
                         {
-                            await clbPlugins.DoThreadSafeAsync(x => x.Items.Add(objPlugin)).ConfigureAwait(false);
+                            Log.Debug(ae);
                         }
-                    }
-                    catch (ApplicationException ae)
-                    {
-                        Log.Debug(ae);
-                    }
-                }).ConfigureAwait(false);
+                    }).ConfigureAwait(false);
 
-                await clbPlugins.DoThreadSafeAsync(x =>
-                {
-                    if (x.Items.Count > 0)
+                    await clbPlugins.DoThreadSafeAsync(x =>
                     {
-                        x.SelectedIndex = 0;
-                    }
-                }).ConfigureAwait(false);
+                        if (x.Items.Count > 0)
+                        {
+                            x.SelectedIndex = 0;
+                        }
+                    }).ConfigureAwait(false);
+                }
+                finally
+                {
+                    await clbPlugins.DoThreadSafeAsync(x => x.ResumeLayout()).ConfigureAwait(false);
+                }
             }
             finally
             {
