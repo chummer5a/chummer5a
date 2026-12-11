@@ -24,8 +24,10 @@ namespace Chummer
 {
     /// <summary>
     /// A slimmed-down and simplified version of DisposableObjectPool that should have fewer weird behaviors than the Microsoft-provided DisposableObjectPool.
-    /// Unlike Microsoft-provided DisposableObjectPool, the pool is set up in a way that always tracks garbage collections and should guarantee that it's impossible
+    /// Unlike the Microsoft-provided DisposableObjectPool, the pool is set up in a way that always tracks garbage collections and should guarantee that it's impossible
     /// to return the same object twice unless you really go out of your way to make that happen.
+    /// However, also unlike the Microsoft-provided ObjectPool, the size of the pool is fixed at creation, it does not start small and expand up to a maximum size.
+    /// This makes the pool more memory-intensize and have a longer construction time, but also makes access and retrieval much, much faster.
     /// </summary>
     /// <typeparam name="T">A disposable class to use as the type of object being pooled.</typeparam>
     public sealed class SafeDisposableObjectPool<T> : IDisposable where T : class, IDisposable
