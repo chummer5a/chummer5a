@@ -66,7 +66,7 @@ namespace Chummer
             {
                 case OperationType.DependencyOperation:
                     MyDependencyTelemetry = new DependencyTelemetry(operationName, MyTelemetryTarget, null, null, DateTimeOffset.UtcNow, TimeSpan.Zero, "not disposed", true);
-                    MyTelemetryClient.Context.Operation.Id = MyRequestTelemetry.Context.Operation.Id = Id;
+                    MyTelemetryClient.Context.Operation.Id = MyDependencyTelemetry.Context.Operation.Id = Id;
                     break;
 
                 case OperationType.RequestOperation:
