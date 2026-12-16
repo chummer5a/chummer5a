@@ -128,6 +128,7 @@ Qualities:
 - Dedicated Conjurer now prompts for extra summonable spirit types based on Summoning rating (one type per two full ranks, FA p.36). Raising Summoning later prompts for newly earned picks. Existing characers with this quality will need to use the Reapply Improvements menu to add the new improvement type. Closes #4712.
 - Skill specializations are reverse-translated against their parent skill's specialization list before the generic extras lookup, so cases where one translated word maps to both a skill name and a specialization (e.g. German "Wahrnehmung" for Perception vs Detection) keep the correct English specialization name. This restores Dedicated Spellslinger's free Detection spell when Spellcasting is specialized in Detection under German. Characters that already saved the wrong English name need to re-select the specialization. Closes #4739.
 - Fixed Traditionalist Shaman not being able to be added.
+- Fixed Candle in the Dark not properly treating the expanded Codes of Honor from Assassin's Primer as a valid prerequisite.
 
 Skills:
 - Security Companies is now linked to Intuition instead of Logic, and Pilot Exotic Vehicle now references SR5 p. 147.
