@@ -157,6 +157,28 @@ namespace Chummer
             }
         }
 
+        private bool _blnPreferredSizeCached;
+        private Size _objCachedPreferredSize;
+
+        private (Font, int, BorderStyle, Padding, Size, Size, decimal, decimal, int, bool, bool) _objPreferredSizeKey;
+
+        /// <summary>
+        /// The base method measures the width of every digit each time it is called, and layout panels call it many times per layout pass.
+        /// The result only changes when one of the properties below does, so only re-measure when that happens.
+        /// </summary>
+        public override Size GetPreferredSize(Size proposedSize)
+        {
+            (Font, int, BorderStyle, Padding, Size, Size, decimal, decimal, int, bool, bool) objKey
+                = (Font, DeviceDpi, BorderStyle, Padding, MinimumSize, MaximumSize, base.Minimum, base.Maximum,
+                    DecimalPlaces, ThousandsSeparator, Hexadecimal);
+            if (_blnPreferredSizeCached && objKey.Equals(_objPreferredSizeKey))
+                return _objCachedPreferredSize;
+            _objCachedPreferredSize = base.GetPreferredSize(proposedSize);
+            _objPreferredSizeKey = objKey;
+            _blnPreferredSizeCached = true;
+            return _objCachedPreferredSize;
+        }
+
         protected override void OnPaint(PaintEventArgs e)
         {
             if (!_upDownButtons.Visible)
