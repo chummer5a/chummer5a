@@ -55,22 +55,20 @@ namespace Chummer
             if (AutoSize && string.IsNullOrWhiteSpace(Text))
             {
                 // Image-only button that auto-sizes means we should scale things up only if we are large enough
-                using (Graphics g = CreateGraphics())
-                {
-                    float fltScalingRatio = Convert.ToSingle(Math.Sqrt(g.DpiX * g.DpiY / (96.0d * 96.0d)));
-                    if (fltScalingRatio >= 4.0f)
-                        objBestImage = ImageDpi384;
-                    if (objBestImage == null && fltScalingRatio >= 3.0f)
-                        objBestImage = ImageDpi288;
-                    if (objBestImage == null && fltScalingRatio >= 2.0f)
-                        objBestImage = ImageDpi192;
-                    if (objBestImage == null && fltScalingRatio >= 1.5f)
-                        objBestImage = ImageDpi144;
-                    if (objBestImage == null && fltScalingRatio >= 1.25f)
-                        objBestImage = ImageDpi120;
-                    if (objBestImage == null)
-                        objBestImage = ImageDpi96;
-                }
+                this.GetDpi(out float fltDpiX, out float fltDpiY);
+                float fltScalingRatio = Convert.ToSingle(Math.Sqrt(fltDpiX * fltDpiY / (96.0d * 96.0d)));
+                if (fltScalingRatio >= 4.0f)
+                    objBestImage = ImageDpi384;
+                if (objBestImage == null && fltScalingRatio >= 3.0f)
+                    objBestImage = ImageDpi288;
+                if (objBestImage == null && fltScalingRatio >= 2.0f)
+                    objBestImage = ImageDpi192;
+                if (objBestImage == null && fltScalingRatio >= 1.5f)
+                    objBestImage = ImageDpi144;
+                if (objBestImage == null && fltScalingRatio >= 1.25f)
+                    objBestImage = ImageDpi120;
+                if (objBestImage == null)
+                    objBestImage = ImageDpi96;
             }
             else
             {
@@ -260,12 +258,10 @@ namespace Chummer
             if (AutoSize && string.IsNullOrWhiteSpace(Text))
             {
                 // Image-only button that auto-sizes means we should scale things up only if we are large enough
-                using (Graphics g = CreateGraphics())
-                {
-                    float fltScalingRatio = Convert.ToSingle(Math.Sqrt(g.DpiX * g.DpiY / (96.0d * 96.0d)));
-                    if (fltNewImageIntendedScaling > fltScalingRatio)
-                        return;
-                }
+                this.GetDpi(out float fltDpiX, out float fltDpiY);
+                float fltScalingRatio = Convert.ToSingle(Math.Sqrt(fltDpiX * fltDpiY / (96.0d * 96.0d)));
+                if (fltNewImageIntendedScaling > fltScalingRatio)
+                    return;
                 float fltCurrentIntendedScaling;
                 if (Image == ImageDpi384)
                     fltCurrentIntendedScaling = 4.0f;

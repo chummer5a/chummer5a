@@ -1227,12 +1227,10 @@ namespace Chummer.UI.Skills
 
         private void AdjustForDpi()
         {
-            using (Graphics g = CreateGraphics())
-            {
-                if (lblRating != null)
-                    lblRating.MinimumSize = new Size((int)(25 * g.DpiX / 96.0f), 0);
-                lblModifiedRating.MinimumSize = new Size((int)(50 * g.DpiX / 96.0f), 0);
-            }
+            this.GetDpi(out float fltDpiX, out float fltDpiY);
+            if (lblRating != null)
+                lblRating.MinimumSize = new Size((int)(25 * fltDpiX / 96.0f), 0);
+            lblModifiedRating.MinimumSize = new Size((int)(50 * fltDpiX / 96.0f), 0);
         }
 
         // Hacky solutions to data binding causing cursor to reset whenever the user is typing something in: have text changes start a timer, and have a 1s delay in the timer update fire the text update

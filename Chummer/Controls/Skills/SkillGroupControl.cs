@@ -464,8 +464,8 @@ namespace Chummer.UI.Skills
         {
             if (lblGroupRating == null)
                 return;
-            using (Graphics g = CreateGraphics())
-                lblGroupRating.MinimumSize = new Size((int)(25 * g.DpiX / 96.0f), 0);
+            this.GetDpi(out float fltDpiX, out float fltDpiY);
+            lblGroupRating.MinimumSize = new Size((int)(25 * fltDpiX / 96.0f), 0);
         }
 
         protected override void OnParentChanged(EventArgs e)
