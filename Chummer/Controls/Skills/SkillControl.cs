@@ -231,7 +231,6 @@ namespace Chummer.UI.Skills
                         cboSpec = new ElasticComboBox
                         {
                             Anchor = AnchorStyles.Left | AnchorStyles.Right,
-                            AutoCompleteMode = AutoCompleteMode.Suggest,
                             FormattingEnabled = true,
                             Margin = new Padding(3, 0, 3, 0),
                             Name = "cboSpec",
