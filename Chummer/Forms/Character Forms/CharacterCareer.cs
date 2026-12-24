@@ -473,251 +473,256 @@ namespace Chummer
                                         return;
                                     }
 
-                                    using (Timekeeper.StartSyncron("load_frm_career_databinding", op_load_frm_career))
+                                    async Task LoadDatabindingAsync()
                                     {
-                                        // Set the visibility of the Bioware Suites menu options.
-                                        await mnuCreateMenu.DoThreadSafeAsync(
-                                                () => mnuSpecialAddBiowareSuite.Visible
-                                                    = CharacterObjectSettings.AllowBiowareSuites,
-                                                GenericToken)
-                                            .ConfigureAwait(false);
-
-                                        await txtGroupName.RegisterAsyncDataBindingWithDelayAsync(x => x.Text, (x, y) => x.Text = y,
-                                            CharacterObject,
-                                            nameof(Character.GroupName),
-                                            (x, y) => x.TextChanged += y,
-                                            x => x.GetGroupNameAsync(GenericToken),
-                                            (x, y) => x.SetGroupNameAsync(y, GenericToken),
-                                            1000, GenericToken, GenericToken).ConfigureAwait(false);
-                                        await txtGroupNotes.RegisterAsyncDataBindingWithDelayAsync(x => x.Text, (x, y) => x.Text = y,
-                                            CharacterObject,
-                                            nameof(Character.GroupNotes),
-                                            (x, y) => x.TextChanged += y,
-                                            x => x.GetGroupNotesAsync(GenericToken),
-                                            (x, y) => x.SetGroupNotesAsync(y, GenericToken),
-                                            1000, GenericToken, GenericToken).ConfigureAwait(false);
-
-                                        await txtCharacterName.RegisterAsyncDataBindingWithDelayAsync(x => x.Text, (x, y) => x.Text = y,
-                                            CharacterObject,
-                                            nameof(Character.Name),
-                                            (x, y) => x.TextChanged += y,
-                                            x => x.GetNameAsync(GenericToken),
-                                            (x, y) => x.SetNameAsync(y, GenericToken),
-                                            1000, GenericToken, GenericToken).ConfigureAwait(false);
-                                        await txtGender.RegisterAsyncDataBindingWithDelayAsync(x => x.Text, (x, y) => x.Text = y,
-                                            CharacterObject,
-                                            nameof(Character.Gender),
-                                            (x, y) => x.TextChanged += y,
-                                            x => x.GetGenderAsync(GenericToken),
-                                            (x, y) => x.SetGenderAsync(y, GenericToken),
-                                            1000, GenericToken, GenericToken).ConfigureAwait(false);
-                                        await txtAge.RegisterAsyncDataBindingWithDelayAsync(x => x.Text, (x, y) => x.Text = y,
-                                            CharacterObject,
-                                            nameof(Character.Age),
-                                            (x, y) => x.TextChanged += y,
-                                            x => x.GetAgeAsync(GenericToken),
-                                            (x, y) => x.SetAgeAsync(y, GenericToken),
-                                            1000, GenericToken, GenericToken).ConfigureAwait(false);
-                                        await txtEyes.RegisterAsyncDataBindingWithDelayAsync(x => x.Text, (x, y) => x.Text = y,
-                                            CharacterObject,
-                                            nameof(Character.Eyes),
-                                            (x, y) => x.TextChanged += y,
-                                            x => x.GetEyesAsync(GenericToken),
-                                            (x, y) => x.SetEyesAsync(y, GenericToken),
-                                            1000, GenericToken, GenericToken).ConfigureAwait(false);
-                                        await txtHeight.RegisterAsyncDataBindingWithDelayAsync(x => x.Text, (x, y) => x.Text = y,
-                                            CharacterObject,
-                                            nameof(Character.Height),
-                                            (x, y) => x.TextChanged += y,
-                                            x => x.GetHeightAsync(GenericToken),
-                                            (x, y) => x.SetHeightAsync(y, GenericToken),
-                                            1000, GenericToken, GenericToken).ConfigureAwait(false);
-                                        await txtWeight.RegisterAsyncDataBindingWithDelayAsync(x => x.Text, (x, y) => x.Text = y,
-                                            CharacterObject,
-                                            nameof(Character.Weight),
-                                            (x, y) => x.TextChanged += y,
-                                            x => x.GetWeightAsync(GenericToken),
-                                            (x, y) => x.SetWeightAsync(y, GenericToken),
-                                            1000, GenericToken, GenericToken).ConfigureAwait(false);
-                                        await txtSkin.RegisterAsyncDataBindingWithDelayAsync(x => x.Text, (x, y) => x.Text = y,
-                                            CharacterObject,
-                                            nameof(Character.Skin),
-                                            (x, y) => x.TextChanged += y,
-                                            x => x.GetSkinAsync(GenericToken),
-                                            (x, y) => x.SetSkinAsync(y, GenericToken),
-                                            1000, GenericToken, GenericToken).ConfigureAwait(false);
-                                        await txtHair.RegisterAsyncDataBindingWithDelayAsync(x => x.Text, (x, y) => x.Text = y,
-                                            CharacterObject,
-                                            nameof(Character.Hair),
-                                            (x, y) => x.TextChanged += y,
-                                            x => x.GetHairAsync(GenericToken),
-                                            (x, y) => x.SetHairAsync(y, GenericToken),
-                                            1000, GenericToken, GenericToken).ConfigureAwait(false);
-                                        await rtfDescription.RegisterAsyncDataBindingWithDelayAsync(x => x.Rtf, (x, y) => x.Rtf = y,
-                                            CharacterObject,
-                                            nameof(Character.Description),
-                                            (x, y) => x.RtfContentChanged += y,
-                                            x => x.GetDescriptionAsync(GenericToken),
-                                            (x, y) => x.SetDescriptionAsync(y, GenericToken),
-                                            1000, GenericToken, GenericToken).ConfigureAwait(false);
-                                        await rtfBackground.RegisterAsyncDataBindingWithDelayAsync(x => x.Rtf, (x, y) => x.Rtf = y,
-                                            CharacterObject,
-                                            nameof(Character.Background),
-                                            (x, y) => x.RtfContentChanged += y,
-                                            x => x.GetBackgroundAsync(GenericToken),
-                                            (x, y) => x.SetBackgroundAsync(y, GenericToken),
-                                            1000, GenericToken, GenericToken).ConfigureAwait(false);
-                                        await rtfConcept.RegisterAsyncDataBindingWithDelayAsync(x => x.Rtf, (x, y) => x.Rtf = y,
-                                            CharacterObject,
-                                            nameof(Character.Concept),
-                                            (x, y) => x.RtfContentChanged += y,
-                                            x => x.GetConceptAsync(GenericToken),
-                                            (x, y) => x.SetConceptAsync(y, GenericToken),
-                                            1000, GenericToken, GenericToken).ConfigureAwait(false);
-                                        await rtfNotes.RegisterAsyncDataBindingWithDelayAsync(x => x.Rtf, (x, y) => x.Rtf = y,
-                                            CharacterObject,
-                                            nameof(Character.Notes),
-                                            (x, y) => x.RtfContentChanged += y,
-                                            x => x.GetNotesAsync(GenericToken),
-                                            (x, y) => x.SetNotesAsync(y, GenericToken),
-                                            1000, GenericToken, GenericToken).ConfigureAwait(false);
-                                        await rtfGameNotes.RegisterAsyncDataBindingWithDelayAsync(x => x.Rtf, (x, y) => x.Rtf = y,
-                                            CharacterObject,
-                                            nameof(Character.GameNotes),
-                                            (x, y) => x.RtfContentChanged += y,
-                                            x => x.GetGameNotesAsync(GenericToken),
-                                            (x, y) => x.SetGameNotesAsync(y, GenericToken),
-                                            1000, GenericToken, GenericToken).ConfigureAwait(false);
-                                        await txtAlias.RegisterAsyncDataBindingWithDelayAsync(x => x.Text, (x, y) => x.Text = y,
-                                            CharacterObject,
-                                            nameof(Character.Alias),
-                                            (x, y) => x.TextChanged += y,
-                                            x => x.GetAliasAsync(GenericToken),
-                                            (x, y) => x.SetAliasAsync(y, GenericToken),
-                                            1000, GenericToken, GenericToken).ConfigureAwait(false);
-                                        await txtPlayerName.RegisterAsyncDataBindingWithDelayAsync(x => x.Text, (x, y) => x.Text = y,
-                                            CharacterObject,
-                                            nameof(Character.PlayerName),
-                                            (x, y) => x.TextChanged += y,
-                                            x => x.GetPlayerNameAsync(GenericToken),
-                                            (x, y) => x.SetPlayerNameAsync(y, GenericToken),
-                                            1000, GenericToken, GenericToken).ConfigureAwait(false);
-
-                                        bool blnGroupMember = await CharacterObject.GetGroupMemberAsync(GenericToken).ConfigureAwait(false);
-                                        await chkJoinGroup.DoThreadSafeAsync(
-                                                x => x.Checked = blnGroupMember, GenericToken)
-                                            .ConfigureAwait(false);
-                                        await chkInitiationGroup.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Enabled = y, CharacterObject,
-                                                nameof(Character.GroupMember),
-                                                x => x.GetGroupMemberAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-
-                                        // If the character has a mugshot, decode it and put it in the PictureBox.
-                                        int intMugshotCount =
-                                            await (await CharacterObject.GetMugshotsAsync(GenericToken).ConfigureAwait(false)).GetCountAsync(GenericToken).ConfigureAwait(false);
-                                        if (intMugshotCount > 0)
+                                        using (Timekeeper.StartSyncron("load_frm_career_databinding", op_load_frm_career))
                                         {
-                                            int intMainMugshotIndex =
-                                                await CharacterObject.GetMainMugshotIndexAsync(GenericToken).ConfigureAwait(false);
-                                            await nudMugshotIndex.DoThreadSafeAsync(x =>
-                                            {
-                                                x.Minimum = 1;
-                                                x.Maximum = intMugshotCount;
-                                                x.ValueAsInt = Math.Max(intMainMugshotIndex, 0) + 1;
-                                            }, GenericToken).ConfigureAwait(false);
-                                        }
-                                        else
-                                        {
-                                            await nudMugshotIndex.DoThreadSafeAsync(x =>
-                                            {
-                                                x.Minimum = 0;
-                                                x.Maximum = 0;
-                                                x.ValueAsInt = 0;
-                                            }, GenericToken).ConfigureAwait(false);
-                                        }
+                                            // Set the visibility of the Bioware Suites menu options.
+                                            await mnuCreateMenu.DoThreadSafeAsync(
+                                                    () => mnuSpecialAddBiowareSuite.Visible
+                                                        = CharacterObjectSettings.AllowBiowareSuites,
+                                                    GenericToken)
+                                                .ConfigureAwait(false);
 
-                                        string strNumMugshots =
-                                            await LanguageManager.GetStringAsync("String_Of", token: GenericToken)
-                                                .ConfigureAwait(false) +
-                                            intMugshotCount.ToString(GlobalSettings.CultureInfo);
-                                        await lblNumMugshots
-                                            .DoThreadSafeAsync(x => x.Text = strNumMugshots, GenericToken)
-                                            .ConfigureAwait(false);
-
-                                        await nudStreetCred.RegisterAsyncDataBindingWithDelayAsync(x => x.ValueAsInt,
-                                            (x, y) => x.ValueAsInt = y,
-                                            CharacterObject,
-                                            nameof(Character.StreetCred),
-                                            (x, y) => x.ValueChanged += y,
-                                            x => x.GetStreetCredAsync(GenericToken),
-                                            (x, y) => x.SetStreetCredAsync(y, GenericToken), 250, GenericToken,
-                                            GenericToken).ConfigureAwait(false);
-                                        await nudNotoriety.RegisterAsyncDataBindingWithDelayAsync(x => x.ValueAsInt,
-                                            (x, y) => x.ValueAsInt = y,
-                                            CharacterObject,
-                                            nameof(Character.Notoriety),
-                                            (x, y) => x.ValueChanged += y,
-                                            x => x.GetNotorietyAsync(GenericToken),
-                                            (x, y) => x.SetNotorietyAsync(y, GenericToken), 250, GenericToken,
-                                            GenericToken).ConfigureAwait(false);
-                                        await nudPublicAware.RegisterAsyncDataBindingWithDelayAsync(x => x.ValueAsInt,
-                                            (x, y) => x.ValueAsInt = y,
-                                            CharacterObject,
-                                            nameof(Character.PublicAwareness),
-                                            (x, y) => x.ValueChanged += y,
-                                            x => x.GetPublicAwarenessAsync(GenericToken),
-                                            (x, y) => x.SetPublicAwarenessAsync(y, GenericToken), 250, GenericToken,
-                                            GenericToken).ConfigureAwait(false);
-                                        await nudAstralReputation.RegisterAsyncDataBindingWithDelayAsync(x => x.ValueAsInt,
-                                            (x, y) => x.ValueAsInt = y,
-                                            CharacterObject,
-                                            nameof(Character.AstralReputation),
-                                            (x, y) => x.ValueChanged += y,
-                                            x => x.GetAstralReputationAsync(GenericToken),
-                                            (x, y) => x.SetAstralReputationAsync(y, GenericToken), 250, GenericToken,
-                                            GenericToken).ConfigureAwait(false);
-                                        await nudWildReputation.RegisterAsyncDataBindingWithDelayAsync(x => x.ValueAsInt,
-                                            (x, y) => x.ValueAsInt = y,
-                                            CharacterObject,
-                                            nameof(Character.WildReputation),
-                                            (x, y) => x.ValueChanged += y,
-                                            x => x.GetWildReputationAsync(GenericToken),
-                                            (x, y) => x.SetWildReputationAsync(y, GenericToken), 250, GenericToken,
-                                            GenericToken).ConfigureAwait(false);
-                                        await cmdAddMetamagic.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Enabled = y, CharacterObject,
-                                                nameof(Character.AddInitiationsAllowed),
-                                                x => x.GetAddInitiationsAllowedAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblPossessed.RegisterOneWayAsyncDataBindingAsync((x, y) => x.Visible = y,
+                                            await txtGroupName.RegisterAsyncDataBindingWithDelayAsync(x => x.Text, (x, y) => x.Text = y,
                                                 CharacterObject,
-                                                nameof(Character.Possessed), x => x.GetPossessedAsync(GenericToken),
-                                                GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblMetatype.RegisterOneWayAsyncDataBindingAsync((x, y) => x.Text = y,
+                                                nameof(Character.GroupName),
+                                                (x, y) => x.TextChanged += y,
+                                                x => x.GetGroupNameAsync(GenericToken),
+                                                (x, y) => x.SetGroupNameAsync(y, GenericToken),
+                                                1000, GenericToken, GenericToken).ConfigureAwait(false);
+                                            await txtGroupNotes.RegisterAsyncDataBindingWithDelayAsync(x => x.Text, (x, y) => x.Text = y,
                                                 CharacterObject,
-                                                nameof(Character.FormattedMetatype),
-                                                x => x.GetFormattedMetatypeAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
+                                                nameof(Character.GroupNotes),
+                                                (x, y) => x.TextChanged += y,
+                                                x => x.GetGroupNotesAsync(GenericToken),
+                                                (x, y) => x.SetGroupNotesAsync(y, GenericToken),
+                                                1000, GenericToken, GenericToken).ConfigureAwait(false);
 
-                                        await chkPsycheActiveMagician.RegisterAsyncDataBindingAsync(x => x.Checked, (x, y) => x.Checked = y,
-                                            CharacterObject,
-                                            nameof(Character.PsycheActive),
-                                            (x, y) => x.CheckedChanged += y,
-                                            x => x.GetPsycheActiveAsync(GenericToken),
-                                            (x, y) => x.SetPsycheActiveAsync(y, GenericToken),
-                                            GenericToken,
-                                            GenericToken).ConfigureAwait(false);
-                                        await chkPsycheActiveTechnomancer.RegisterAsyncDataBindingAsync(x => x.Checked, (x, y) => x.Checked = y,
-                                            CharacterObject,
-                                            nameof(Character.PsycheActive),
-                                            (x, y) => x.CheckedChanged += y,
-                                            x => x.GetPsycheActiveAsync(GenericToken),
-                                            (x, y) => x.SetPsycheActiveAsync(y, GenericToken),
-                                            GenericToken,
-                                            GenericToken).ConfigureAwait(false);
+                                            await txtCharacterName.RegisterAsyncDataBindingWithDelayAsync(x => x.Text, (x, y) => x.Text = y,
+                                                CharacterObject,
+                                                nameof(Character.Name),
+                                                (x, y) => x.TextChanged += y,
+                                                x => x.GetNameAsync(GenericToken),
+                                                (x, y) => x.SetNameAsync(y, GenericToken),
+                                                1000, GenericToken, GenericToken).ConfigureAwait(false);
+                                            await txtGender.RegisterAsyncDataBindingWithDelayAsync(x => x.Text, (x, y) => x.Text = y,
+                                                CharacterObject,
+                                                nameof(Character.Gender),
+                                                (x, y) => x.TextChanged += y,
+                                                x => x.GetGenderAsync(GenericToken),
+                                                (x, y) => x.SetGenderAsync(y, GenericToken),
+                                                1000, GenericToken, GenericToken).ConfigureAwait(false);
+                                            await txtAge.RegisterAsyncDataBindingWithDelayAsync(x => x.Text, (x, y) => x.Text = y,
+                                                CharacterObject,
+                                                nameof(Character.Age),
+                                                (x, y) => x.TextChanged += y,
+                                                x => x.GetAgeAsync(GenericToken),
+                                                (x, y) => x.SetAgeAsync(y, GenericToken),
+                                                1000, GenericToken, GenericToken).ConfigureAwait(false);
+                                            await txtEyes.RegisterAsyncDataBindingWithDelayAsync(x => x.Text, (x, y) => x.Text = y,
+                                                CharacterObject,
+                                                nameof(Character.Eyes),
+                                                (x, y) => x.TextChanged += y,
+                                                x => x.GetEyesAsync(GenericToken),
+                                                (x, y) => x.SetEyesAsync(y, GenericToken),
+                                                1000, GenericToken, GenericToken).ConfigureAwait(false);
+                                            await txtHeight.RegisterAsyncDataBindingWithDelayAsync(x => x.Text, (x, y) => x.Text = y,
+                                                CharacterObject,
+                                                nameof(Character.Height),
+                                                (x, y) => x.TextChanged += y,
+                                                x => x.GetHeightAsync(GenericToken),
+                                                (x, y) => x.SetHeightAsync(y, GenericToken),
+                                                1000, GenericToken, GenericToken).ConfigureAwait(false);
+                                            await txtWeight.RegisterAsyncDataBindingWithDelayAsync(x => x.Text, (x, y) => x.Text = y,
+                                                CharacterObject,
+                                                nameof(Character.Weight),
+                                                (x, y) => x.TextChanged += y,
+                                                x => x.GetWeightAsync(GenericToken),
+                                                (x, y) => x.SetWeightAsync(y, GenericToken),
+                                                1000, GenericToken, GenericToken).ConfigureAwait(false);
+                                            await txtSkin.RegisterAsyncDataBindingWithDelayAsync(x => x.Text, (x, y) => x.Text = y,
+                                                CharacterObject,
+                                                nameof(Character.Skin),
+                                                (x, y) => x.TextChanged += y,
+                                                x => x.GetSkinAsync(GenericToken),
+                                                (x, y) => x.SetSkinAsync(y, GenericToken),
+                                                1000, GenericToken, GenericToken).ConfigureAwait(false);
+                                            await txtHair.RegisterAsyncDataBindingWithDelayAsync(x => x.Text, (x, y) => x.Text = y,
+                                                CharacterObject,
+                                                nameof(Character.Hair),
+                                                (x, y) => x.TextChanged += y,
+                                                x => x.GetHairAsync(GenericToken),
+                                                (x, y) => x.SetHairAsync(y, GenericToken),
+                                                1000, GenericToken, GenericToken).ConfigureAwait(false);
+                                            await rtfDescription.RegisterAsyncDataBindingWithDelayAsync(x => x.Rtf, (x, y) => x.Rtf = y,
+                                                CharacterObject,
+                                                nameof(Character.Description),
+                                                (x, y) => x.RtfContentChanged += y,
+                                                x => x.GetDescriptionAsync(GenericToken),
+                                                (x, y) => x.SetDescriptionAsync(y, GenericToken),
+                                                1000, GenericToken, GenericToken).ConfigureAwait(false);
+                                            await rtfBackground.RegisterAsyncDataBindingWithDelayAsync(x => x.Rtf, (x, y) => x.Rtf = y,
+                                                CharacterObject,
+                                                nameof(Character.Background),
+                                                (x, y) => x.RtfContentChanged += y,
+                                                x => x.GetBackgroundAsync(GenericToken),
+                                                (x, y) => x.SetBackgroundAsync(y, GenericToken),
+                                                1000, GenericToken, GenericToken).ConfigureAwait(false);
+                                            await rtfConcept.RegisterAsyncDataBindingWithDelayAsync(x => x.Rtf, (x, y) => x.Rtf = y,
+                                                CharacterObject,
+                                                nameof(Character.Concept),
+                                                (x, y) => x.RtfContentChanged += y,
+                                                x => x.GetConceptAsync(GenericToken),
+                                                (x, y) => x.SetConceptAsync(y, GenericToken),
+                                                1000, GenericToken, GenericToken).ConfigureAwait(false);
+                                            await rtfNotes.RegisterAsyncDataBindingWithDelayAsync(x => x.Rtf, (x, y) => x.Rtf = y,
+                                                CharacterObject,
+                                                nameof(Character.Notes),
+                                                (x, y) => x.RtfContentChanged += y,
+                                                x => x.GetNotesAsync(GenericToken),
+                                                (x, y) => x.SetNotesAsync(y, GenericToken),
+                                                1000, GenericToken, GenericToken).ConfigureAwait(false);
+                                            await rtfGameNotes.RegisterAsyncDataBindingWithDelayAsync(x => x.Rtf, (x, y) => x.Rtf = y,
+                                                CharacterObject,
+                                                nameof(Character.GameNotes),
+                                                (x, y) => x.RtfContentChanged += y,
+                                                x => x.GetGameNotesAsync(GenericToken),
+                                                (x, y) => x.SetGameNotesAsync(y, GenericToken),
+                                                1000, GenericToken, GenericToken).ConfigureAwait(false);
+                                            await txtAlias.RegisterAsyncDataBindingWithDelayAsync(x => x.Text, (x, y) => x.Text = y,
+                                                CharacterObject,
+                                                nameof(Character.Alias),
+                                                (x, y) => x.TextChanged += y,
+                                                x => x.GetAliasAsync(GenericToken),
+                                                (x, y) => x.SetAliasAsync(y, GenericToken),
+                                                1000, GenericToken, GenericToken).ConfigureAwait(false);
+                                            await txtPlayerName.RegisterAsyncDataBindingWithDelayAsync(x => x.Text, (x, y) => x.Text = y,
+                                                CharacterObject,
+                                                nameof(Character.PlayerName),
+                                                (x, y) => x.TextChanged += y,
+                                                x => x.GetPlayerNameAsync(GenericToken),
+                                                (x, y) => x.SetPlayerNameAsync(y, GenericToken),
+                                                1000, GenericToken, GenericToken).ConfigureAwait(false);
+
+                                            bool blnGroupMember = await CharacterObject.GetGroupMemberAsync(GenericToken).ConfigureAwait(false);
+                                            await chkJoinGroup.DoThreadSafeAsync(
+                                                    x => x.Checked = blnGroupMember, GenericToken)
+                                                .ConfigureAwait(false);
+                                            await chkInitiationGroup.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Enabled = y, CharacterObject,
+                                                    nameof(Character.GroupMember),
+                                                    x => x.GetGroupMemberAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+
+                                            // If the character has a mugshot, decode it and put it in the PictureBox.
+                                            int intMugshotCount =
+                                                await (await CharacterObject.GetMugshotsAsync(GenericToken).ConfigureAwait(false)).GetCountAsync(GenericToken).ConfigureAwait(false);
+                                            if (intMugshotCount > 0)
+                                            {
+                                                int intMainMugshotIndex =
+                                                    await CharacterObject.GetMainMugshotIndexAsync(GenericToken).ConfigureAwait(false);
+                                                await nudMugshotIndex.DoThreadSafeAsync(x =>
+                                                {
+                                                    x.Minimum = 1;
+                                                    x.Maximum = intMugshotCount;
+                                                    x.ValueAsInt = Math.Max(intMainMugshotIndex, 0) + 1;
+                                                }, GenericToken).ConfigureAwait(false);
+                                            }
+                                            else
+                                            {
+                                                await nudMugshotIndex.DoThreadSafeAsync(x =>
+                                                {
+                                                    x.Minimum = 0;
+                                                    x.Maximum = 0;
+                                                    x.ValueAsInt = 0;
+                                                }, GenericToken).ConfigureAwait(false);
+                                            }
+
+                                            string strNumMugshots =
+                                                await LanguageManager.GetStringAsync("String_Of", token: GenericToken)
+                                                    .ConfigureAwait(false) +
+                                                intMugshotCount.ToString(GlobalSettings.CultureInfo);
+                                            await lblNumMugshots
+                                                .DoThreadSafeAsync(x => x.Text = strNumMugshots, GenericToken)
+                                                .ConfigureAwait(false);
+
+                                            await nudStreetCred.RegisterAsyncDataBindingWithDelayAsync(x => x.ValueAsInt,
+                                                (x, y) => x.ValueAsInt = y,
+                                                CharacterObject,
+                                                nameof(Character.StreetCred),
+                                                (x, y) => x.ValueChanged += y,
+                                                x => x.GetStreetCredAsync(GenericToken),
+                                                (x, y) => x.SetStreetCredAsync(y, GenericToken), 250, GenericToken,
+                                                GenericToken).ConfigureAwait(false);
+                                            await nudNotoriety.RegisterAsyncDataBindingWithDelayAsync(x => x.ValueAsInt,
+                                                (x, y) => x.ValueAsInt = y,
+                                                CharacterObject,
+                                                nameof(Character.Notoriety),
+                                                (x, y) => x.ValueChanged += y,
+                                                x => x.GetNotorietyAsync(GenericToken),
+                                                (x, y) => x.SetNotorietyAsync(y, GenericToken), 250, GenericToken,
+                                                GenericToken).ConfigureAwait(false);
+                                            await nudPublicAware.RegisterAsyncDataBindingWithDelayAsync(x => x.ValueAsInt,
+                                                (x, y) => x.ValueAsInt = y,
+                                                CharacterObject,
+                                                nameof(Character.PublicAwareness),
+                                                (x, y) => x.ValueChanged += y,
+                                                x => x.GetPublicAwarenessAsync(GenericToken),
+                                                (x, y) => x.SetPublicAwarenessAsync(y, GenericToken), 250, GenericToken,
+                                                GenericToken).ConfigureAwait(false);
+                                            await nudAstralReputation.RegisterAsyncDataBindingWithDelayAsync(x => x.ValueAsInt,
+                                                (x, y) => x.ValueAsInt = y,
+                                                CharacterObject,
+                                                nameof(Character.AstralReputation),
+                                                (x, y) => x.ValueChanged += y,
+                                                x => x.GetAstralReputationAsync(GenericToken),
+                                                (x, y) => x.SetAstralReputationAsync(y, GenericToken), 250, GenericToken,
+                                                GenericToken).ConfigureAwait(false);
+                                            await nudWildReputation.RegisterAsyncDataBindingWithDelayAsync(x => x.ValueAsInt,
+                                                (x, y) => x.ValueAsInt = y,
+                                                CharacterObject,
+                                                nameof(Character.WildReputation),
+                                                (x, y) => x.ValueChanged += y,
+                                                x => x.GetWildReputationAsync(GenericToken),
+                                                (x, y) => x.SetWildReputationAsync(y, GenericToken), 250, GenericToken,
+                                                GenericToken).ConfigureAwait(false);
+                                            await cmdAddMetamagic.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Enabled = y, CharacterObject,
+                                                    nameof(Character.AddInitiationsAllowed),
+                                                    x => x.GetAddInitiationsAllowedAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblPossessed.RegisterOneWayAsyncDataBindingAsync((x, y) => x.Visible = y,
+                                                    CharacterObject,
+                                                    nameof(Character.Possessed), x => x.GetPossessedAsync(GenericToken),
+                                                    GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblMetatype.RegisterOneWayAsyncDataBindingAsync((x, y) => x.Text = y,
+                                                    CharacterObject,
+                                                    nameof(Character.FormattedMetatype),
+                                                    x => x.GetFormattedMetatypeAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+
+                                            await chkPsycheActiveMagician.RegisterAsyncDataBindingAsync(x => x.Checked, (x, y) => x.Checked = y,
+                                                CharacterObject,
+                                                nameof(Character.PsycheActive),
+                                                (x, y) => x.CheckedChanged += y,
+                                                x => x.GetPsycheActiveAsync(GenericToken),
+                                                (x, y) => x.SetPsycheActiveAsync(y, GenericToken),
+                                                GenericToken,
+                                                GenericToken).ConfigureAwait(false);
+                                            await chkPsycheActiveTechnomancer.RegisterAsyncDataBindingAsync(x => x.Checked, (x, y) => x.Checked = y,
+                                                CharacterObject,
+                                                nameof(Character.PsycheActive),
+                                                (x, y) => x.CheckedChanged += y,
+                                                x => x.GetPsycheActiveAsync(GenericToken),
+                                                (x, y) => x.SetPsycheActiveAsync(y, GenericToken),
+                                                GenericToken,
+                                                GenericToken).ConfigureAwait(false);
+                                        }
                                     }
+
+                                    await LoadDatabindingAsync().ConfigureAwait(false);
 
                                     if (!await CharacterObjectSettings.BookEnabledAsync("RF", GenericToken)
                                             .ConfigureAwait(false))
@@ -765,1055 +770,1110 @@ namespace Chummer
                                     Tradition objTradition = await CharacterObject
                                         .GetMagicTraditionAsync(GenericToken).ConfigureAwait(false);
 
-                                    using (Timekeeper.StartSyncron("load_frm_career_magictradition",
-                                               op_load_frm_career))
+                                    async Task LoadMagictraditionAsync()
                                     {
-                                        objTradition.PropertyChangedAsync += TraditionOnPropertyChanged;
-                                        // Populate the Magician Traditions list.
-                                        await RegenerateTraditionsBlock(GenericToken).ConfigureAwait(false);
+                                        using (Timekeeper.StartSyncron("load_frm_career_magictradition",
+                                                   op_load_frm_career))
+                                        {
+                                            objTradition.PropertyChangedAsync += TraditionOnPropertyChanged;
+                                            // Populate the Magician Traditions list.
+                                            await RegenerateTraditionsBlock(GenericToken).ConfigureAwait(false);
 
-                                        await cboDrain.RegisterAsyncDataBindingWithDelayAsync(
-                                                x => x.SelectedValue?.ToString() ?? string.Empty,
-                                                (x, y) =>
-                                                {
-                                                    if (!string.IsNullOrEmpty(y))
-                                                        x.SelectedValue = y;
-                                                    else
-                                                        x.SelectedIndex = -1;
-                                                }, objTradition,
-                                                nameof(Tradition.DrainExpression),
-                                                (x, y) => x.SelectedValueChanged += y,
-                                                x => x.GetDrainExpressionAsync(GenericToken),
-                                                (x, y) => x.SetDrainExpressionAsync(y, GenericToken),
-                                                1000,
-                                                GenericToken,
+                                            await cboDrain.RegisterAsyncDataBindingWithDelayAsync(
+                                                    x => x.SelectedValue?.ToString() ?? string.Empty,
+                                                    (x, y) =>
+                                                    {
+                                                        if (!string.IsNullOrEmpty(y))
+                                                            x.SelectedValue = y;
+                                                        else
+                                                            x.SelectedIndex = -1;
+                                                    }, objTradition,
+                                                    nameof(Tradition.DrainExpression),
+                                                    (x, y) => x.SelectedValueChanged += y,
+                                                    x => x.GetDrainExpressionAsync(GenericToken),
+                                                    (x, y) => x.SetDrainExpressionAsync(y, GenericToken),
+                                                    1000,
+                                                    GenericToken,
+                                                    GenericToken).ConfigureAwait(false);
+
+                                            // Set up databindings toggling between drain and fading labels.
+                                            await gpbTradition.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.Visible = y,
+                                                CharacterObject,
+                                                nameof(Character.ShouldHaveTradition),
+                                                (x, t) => x.GetShouldHaveTraditionAsync(t),
                                                 GenericToken).ConfigureAwait(false);
-
-                                        // Set up databindings toggling between drain and fading labels.
-                                        await gpbTradition.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.Visible = y,
-                                            CharacterObject,
-                                            nameof(Character.ShouldHaveTradition),
-                                            (x, t) => x.GetShouldHaveTraditionAsync(t),
-                                            GenericToken).ConfigureAwait(false);
-                                        await gpbTradition.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.Text = y,
-                                            CharacterObject,
-                                            nameof(Character.RESEnabled),
-                                            async (x, t) =>
-                                                await LanguageManager.GetStringAsync(await x.GetRESEnabledAsync(t).ConfigureAwait(false)
-                                                ? "String_Stream"
-                                                : "String_Tradition", token: t).ConfigureAwait(false),
-                                            GenericToken).ConfigureAwait(false);
-                                        await lblTraditionLabel.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.Text = y,
-                                            CharacterObject,
-                                            nameof(Character.RESEnabled),
-                                            async (x, t) =>
-                                                await LanguageManager.GetStringAsync(await x.GetRESEnabledAsync(t).ConfigureAwait(false)
-                                                ? "Label_Stream"
-                                                : "Label_Tradition", token: t).ConfigureAwait(false),
-                                            GenericToken).ConfigureAwait(false);
-                                        await lblDrainAttributesLabel.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.Text = y,
-                                            CharacterObject,
-                                            nameof(Character.RESEnabled),
-                                            async (x, t) =>
-                                                await LanguageManager.GetStringAsync(await x.GetRESEnabledAsync(t).ConfigureAwait(false)
-                                                ? "Label_ResistFading"
-                                                : "Label_ResistDrain", token: t).ConfigureAwait(false),
-                                            GenericToken).ConfigureAwait(false);
-
-                                        decimal decDicePool = await objTradition.GetDrainValueAsync(GenericToken).ConfigureAwait(false);
-                                        await dpcDrainAttributes.SetDicePoolAsync(decDicePool, GenericToken).ConfigureAwait(false);
-
-                                        await lblDrainAttributes.RegisterOneWayAsyncDataBindingAsync(
+                                            await gpbTradition.RegisterOneWayAsyncDataBindingAsync(
                                                 (x, y) => x.Text = y,
-                                                objTradition,
-                                                nameof(Tradition.DisplayDrainExpression),
-                                                x => x.GetDisplayDrainExpressionAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await dpcDrainAttributes.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.ToolTipText = y,
-                                                objTradition,
-                                                nameof(Tradition.DrainValueToolTip),
-                                                x => x.GetDrainValueToolTipAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await objTradition.SetSourceDetailAsync(
-                                            lblTraditionSource, GenericToken).ConfigureAwait(false);
-
-                                        async ValueTask BindSpiritVisibility(ElasticComboBox cboBox,
-                                                    Label lblName,
-                                                    string strSpirit, Func<Tradition, Task<string>> funcSpiritGetter, Func<Tradition, string, Task> funcSpiritSetter)
-                                        {
-                                            await cboBox.RegisterAsyncDataBindingWithDelayAsync(
-                                                x => x.SelectedValue?.ToString() ?? string.Empty,
-                                                (x, y) =>
-                                                {
-                                                    if (!string.IsNullOrEmpty(y))
-                                                        x.SelectedValue = y;
-                                                    else
-                                                        x.SelectedIndex = -1;
-                                                }, objTradition,
-                                                strSpirit,
-                                                (x, y) => x.SelectedValueChanged += y,
-                                                funcSpiritGetter,
-                                                funcSpiritSetter,
-                                                1000,
-                                                GenericToken,
+                                                CharacterObject,
+                                                nameof(Character.RESEnabled),
+                                                async (x, t) =>
+                                                    await LanguageManager.GetStringAsync(await x.GetRESEnabledAsync(t).ConfigureAwait(false)
+                                                    ? "String_Stream"
+                                                    : "String_Tradition", token: t).ConfigureAwait(false),
                                                 GenericToken).ConfigureAwait(false);
-                                            bool blnIsMag =
-                                                await objTradition.GetTypeAsync(GenericToken)
-                                                    .ConfigureAwait(false) == TraditionType.MAG;
-                                            bool blnCustomTradition = await objTradition
-                                                .GetIsCustomTraditionAsync(GenericToken).ConfigureAwait(false);
-                                            await lblName
-                                                .DoThreadSafeAsync(x => x.Visible = blnIsMag, GenericToken)
+                                            await lblTraditionLabel.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.Text = y,
+                                                CharacterObject,
+                                                nameof(Character.RESEnabled),
+                                                async (x, t) =>
+                                                    await LanguageManager.GetStringAsync(await x.GetRESEnabledAsync(t).ConfigureAwait(false)
+                                                    ? "Label_Stream"
+                                                    : "Label_Tradition", token: t).ConfigureAwait(false),
+                                                GenericToken).ConfigureAwait(false);
+                                            await lblDrainAttributesLabel.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.Text = y,
+                                                CharacterObject,
+                                                nameof(Character.RESEnabled),
+                                                async (x, t) =>
+                                                    await LanguageManager.GetStringAsync(await x.GetRESEnabledAsync(t).ConfigureAwait(false)
+                                                    ? "Label_ResistFading"
+                                                    : "Label_ResistDrain", token: t).ConfigureAwait(false),
+                                                GenericToken).ConfigureAwait(false);
+
+                                            decimal decDicePool = await objTradition.GetDrainValueAsync(GenericToken).ConfigureAwait(false);
+                                            await dpcDrainAttributes.SetDicePoolAsync(decDicePool, GenericToken).ConfigureAwait(false);
+
+                                            await lblDrainAttributes.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y,
+                                                    objTradition,
+                                                    nameof(Tradition.DisplayDrainExpression),
+                                                    x => x.GetDisplayDrainExpressionAsync(GenericToken), GenericToken)
                                                 .ConfigureAwait(false);
-                                            await cboBox.DoThreadSafeAsync(x =>
+                                            await dpcDrainAttributes.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.ToolTipText = y,
+                                                    objTradition,
+                                                    nameof(Tradition.DrainValueToolTip),
+                                                    x => x.GetDrainValueToolTipAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await objTradition.SetSourceDetailAsync(
+                                                lblTraditionSource, GenericToken).ConfigureAwait(false);
+
+                                            async ValueTask BindSpiritVisibility(ElasticComboBox cboBox,
+                                                        Label lblName,
+                                                        string strSpirit, Func<Tradition, Task<string>> funcSpiritGetter, Func<Tradition, string, Task> funcSpiritSetter)
                                             {
-                                                x.Visible = blnIsMag;
-                                                x.Enabled = blnCustomTradition;
-                                            }, GenericToken).ConfigureAwait(false);
-                                        }
-
-                                        await BindSpiritVisibility(cboSpiritCombat, lblSpiritCombat,
-                                                nameof(Tradition.SpiritCombat),
-                                                x => x.GetSpiritCombatAsync(GenericToken),
-                                                (x, y) => x.SetSpiritCombatAsync(y, GenericToken))
-                                            .ConfigureAwait(false);
-                                        await BindSpiritVisibility(cboSpiritDetection, lblSpiritDetection,
-                                                nameof(Tradition.SpiritDetection),
-                                                x => x.GetSpiritDetectionAsync(GenericToken),
-                                                (x, y) => x.SetSpiritDetectionAsync(y, GenericToken))
-                                            .ConfigureAwait(false);
-                                        await BindSpiritVisibility(cboSpiritHealth, lblSpiritHealth,
-                                                nameof(Tradition.SpiritHealth),
-                                                x => x.GetSpiritHealthAsync(GenericToken),
-                                                (x, y) => x.SetSpiritHealthAsync(y, GenericToken))
-                                            .ConfigureAwait(false);
-                                        await BindSpiritVisibility(cboSpiritIllusion, lblSpiritIllusion,
-                                                nameof(Tradition.SpiritIllusion),
-                                                x => x.GetSpiritIllusionAsync(GenericToken),
-                                                (x, y) => x.SetSpiritIllusionAsync(y, GenericToken))
-                                            .ConfigureAwait(false);
-                                        await BindSpiritVisibility(cboSpiritManipulation, lblSpiritManipulation,
-                                                nameof(Tradition.SpiritManipulation),
-                                                x => x.GetSpiritManipulationAsync(GenericToken),
-                                                (x, y) => x.SetSpiritManipulationAsync(y, GenericToken))
-                                            .ConfigureAwait(false);
-                                    }
-
-                                    using (Timekeeper.StartSyncron("load_frm_career_shapeshifter", op_load_frm_career))
-                                    {
-                                        if (await CharacterObject.GetMetatypeCategoryAsync(GenericToken).ConfigureAwait(false) == "Shapeshifter")
-                                        {
-                                            await cboAttributeCategory.DoThreadSafeAsync(x => x.Visible = true, GenericToken).ConfigureAwait(false);
-                                            XPathNavigator objDoc
-                                                = await CharacterObject.LoadDataXPathAsync(
-                                                    "metatypes.xml", token: GenericToken).ConfigureAwait(false);
-                                            XPathNavigator node =
-                                                objDoc.SelectSingleNode(
-                                                    "/chummer/metatypes/metatype[name = "
-                                                    + CharacterObject.Metatype.CleanXPath()
-                                                    + "]");
-                                            using (new FetchSafelyFromSafeObjectPool<List<ListItem>>(
-                                                       Utils.ListItemListPool,
-                                                       out List<ListItem> lstAttributeCategories))
-                                            {
-                                                lstAttributeCategories.Add(new ListItem("Standard",
-                                                    node?
-                                                        .SelectSingleNodeAndCacheExpression(
-                                                            "name/@translate", GenericToken)?.Value
-                                                    ?? await CharacterObject
-                                                        .DisplayMetatypeAsync(GlobalSettings.Language, GenericToken)
-                                                        .ConfigureAwait(false)));
-
-                                                node = node?.SelectSingleNode(
-                                                    "metavariants/metavariant[name = "
-                                                    + (await CharacterObject.GetMetavariantAsync(GenericToken).ConfigureAwait(false)).CleanXPath()
-                                                    + "]/name/@translate");
-
-                                                //The Shapeshifter attribute category is treated as the METAHUMAN form of a shapeshifter.
-                                                lstAttributeCategories.Add(new ListItem("Shapeshifter",
-                                                    node?.Value ?? await CharacterObject
-                                                        .DisplayMetavariantAsync(GlobalSettings.Language, GenericToken)
-                                                        .ConfigureAwait(false)));
-
-                                                lstAttributeCategories.Sort(CompareListItems.CompareNames);
-                                                await cboAttributeCategory.PopulateWithListItemsAsync(
-                                                    lstAttributeCategories, GenericToken).ConfigureAwait(false);
-                                                await cboAttributeCategory.DoThreadSafeAsync(
-                                                        x => x.SelectedValue = "Standard", GenericToken)
+                                                await cboBox.RegisterAsyncDataBindingWithDelayAsync(
+                                                    x => x.SelectedValue?.ToString() ?? string.Empty,
+                                                    (x, y) =>
+                                                    {
+                                                        if (!string.IsNullOrEmpty(y))
+                                                            x.SelectedValue = y;
+                                                        else
+                                                            x.SelectedIndex = -1;
+                                                    }, objTradition,
+                                                    strSpirit,
+                                                    (x, y) => x.SelectedValueChanged += y,
+                                                    funcSpiritGetter,
+                                                    funcSpiritSetter,
+                                                    1000,
+                                                    GenericToken,
+                                                    GenericToken).ConfigureAwait(false);
+                                                bool blnIsMag =
+                                                    await objTradition.GetTypeAsync(GenericToken)
+                                                        .ConfigureAwait(false) == TraditionType.MAG;
+                                                bool blnCustomTradition = await objTradition
+                                                    .GetIsCustomTraditionAsync(GenericToken).ConfigureAwait(false);
+                                                await lblName
+                                                    .DoThreadSafeAsync(x => x.Visible = blnIsMag, GenericToken)
                                                     .ConfigureAwait(false);
+                                                await cboBox.DoThreadSafeAsync(x =>
+                                                {
+                                                    x.Visible = blnIsMag;
+                                                    x.Enabled = blnCustomTradition;
+                                                }, GenericToken).ConfigureAwait(false);
+                                            }
+
+                                            await BindSpiritVisibility(cboSpiritCombat, lblSpiritCombat,
+                                                    nameof(Tradition.SpiritCombat),
+                                                    x => x.GetSpiritCombatAsync(GenericToken),
+                                                    (x, y) => x.SetSpiritCombatAsync(y, GenericToken))
+                                                .ConfigureAwait(false);
+                                            await BindSpiritVisibility(cboSpiritDetection, lblSpiritDetection,
+                                                    nameof(Tradition.SpiritDetection),
+                                                    x => x.GetSpiritDetectionAsync(GenericToken),
+                                                    (x, y) => x.SetSpiritDetectionAsync(y, GenericToken))
+                                                .ConfigureAwait(false);
+                                            await BindSpiritVisibility(cboSpiritHealth, lblSpiritHealth,
+                                                    nameof(Tradition.SpiritHealth),
+                                                    x => x.GetSpiritHealthAsync(GenericToken),
+                                                    (x, y) => x.SetSpiritHealthAsync(y, GenericToken))
+                                                .ConfigureAwait(false);
+                                            await BindSpiritVisibility(cboSpiritIllusion, lblSpiritIllusion,
+                                                    nameof(Tradition.SpiritIllusion),
+                                                    x => x.GetSpiritIllusionAsync(GenericToken),
+                                                    (x, y) => x.SetSpiritIllusionAsync(y, GenericToken))
+                                                .ConfigureAwait(false);
+                                            await BindSpiritVisibility(cboSpiritManipulation, lblSpiritManipulation,
+                                                    nameof(Tradition.SpiritManipulation),
+                                                    x => x.GetSpiritManipulationAsync(GenericToken),
+                                                    (x, y) => x.SetSpiritManipulationAsync(y, GenericToken))
+                                                .ConfigureAwait(false);
+                                        }
+                                    }
+
+                                    await LoadMagictraditionAsync().ConfigureAwait(false);
+
+                                    async Task LoadShapeshifterAsync()
+                                    {
+                                        using (Timekeeper.StartSyncron("load_frm_career_shapeshifter", op_load_frm_career))
+                                        {
+                                            if (await CharacterObject.GetMetatypeCategoryAsync(GenericToken).ConfigureAwait(false) == "Shapeshifter")
+                                            {
+                                                await cboAttributeCategory.DoThreadSafeAsync(x => x.Visible = true, GenericToken).ConfigureAwait(false);
+                                                XPathNavigator objDoc
+                                                    = await CharacterObject.LoadDataXPathAsync(
+                                                        "metatypes.xml", token: GenericToken).ConfigureAwait(false);
+                                                XPathNavigator node =
+                                                    objDoc.SelectSingleNode(
+                                                        "/chummer/metatypes/metatype[name = "
+                                                        + CharacterObject.Metatype.CleanXPath()
+                                                        + "]");
+                                                using (new FetchSafelyFromSafeObjectPool<List<ListItem>>(
+                                                           Utils.ListItemListPool,
+                                                           out List<ListItem> lstAttributeCategories))
+                                                {
+                                                    lstAttributeCategories.Add(new ListItem("Standard",
+                                                        node?
+                                                            .SelectSingleNodeAndCacheExpression(
+                                                                "name/@translate", GenericToken)?.Value
+                                                        ?? await CharacterObject
+                                                            .DisplayMetatypeAsync(GlobalSettings.Language, GenericToken)
+                                                            .ConfigureAwait(false)));
+
+                                                    node = node?.SelectSingleNode(
+                                                        "metavariants/metavariant[name = "
+                                                        + (await CharacterObject.GetMetavariantAsync(GenericToken).ConfigureAwait(false)).CleanXPath()
+                                                        + "]/name/@translate");
+
+                                                    //The Shapeshifter attribute category is treated as the METAHUMAN form of a shapeshifter.
+                                                    lstAttributeCategories.Add(new ListItem("Shapeshifter",
+                                                        node?.Value ?? await CharacterObject
+                                                            .DisplayMetavariantAsync(GlobalSettings.Language, GenericToken)
+                                                            .ConfigureAwait(false)));
+
+                                                    lstAttributeCategories.Sort(CompareListItems.CompareNames);
+                                                    await cboAttributeCategory.PopulateWithListItemsAsync(
+                                                        lstAttributeCategories, GenericToken).ConfigureAwait(false);
+                                                    await cboAttributeCategory.DoThreadSafeAsync(
+                                                            x => x.SelectedValue = "Standard", GenericToken)
+                                                        .ConfigureAwait(false);
+                                                }
+                                            }
+                                            else
+                                                await cboAttributeCategory.DoThreadSafeAsync(
+                                                    x => x.Visible = false,
+                                                    GenericToken).ConfigureAwait(false);
+
+                                            await lblMysticAdeptMAGAdept.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo),
+                                                    CharacterObject,
+                                                    nameof(Character.MysticAdeptPowerPoints),
+                                                    x => x.GetMysticAdeptPowerPointsAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await cmdIncreasePowerPoints.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Enabled = y,
+                                                    CharacterObject,
+                                                    nameof(Character.CanAffordCareerPP),
+                                                    x => x.GetCanAffordCareerPPAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                        }
+                                    }
+
+                                    await LoadShapeshifterAsync().ConfigureAwait(false);
+
+                                    async Task LoadVehicleAsync()
+                                    {
+                                        using (Timekeeper.StartSyncron("load_frm_career_vehicle", op_load_frm_career))
+                                        {
+                                            // Populate vehicle weapon fire mode list.
+                                            using (new FetchSafelyFromSafeObjectPool<List<ListItem>>(
+                                                       Utils.ListItemListPool, out List<ListItem> lstFireModes))
+                                            {
+                                                foreach (FiringMode mode in
+                                                         Enum.GetValues(typeof(FiringMode)))
+                                                {
+                                                    if (mode == FiringMode.NumFiringModes)
+                                                        continue;
+                                                    lstFireModes.Add(new ListItem(mode,
+                                                        await LanguageManager
+                                                            .GetStringAsync("Enum_" + mode, token: GenericToken)
+                                                            .ConfigureAwait(false)));
+                                                }
+
+                                                await cboVehicleWeaponFiringMode.PopulateWithListItemsAsync(
+                                                    lstFireModes, GenericToken).ConfigureAwait(false);
                                             }
                                         }
-                                        else
-                                            await cboAttributeCategory.DoThreadSafeAsync(
-                                                x => x.Visible = false,
+                                    }
+
+                                    await LoadVehicleAsync().ConfigureAwait(false);
+
+                                    async Task LoadSelectStuffAsync()
+                                    {
+                                        using (Timekeeper.StartSyncron("load_frm_career_selectStuff", op_load_frm_career))
+                                        {
+                                            string strTraditionSourceIdString =
+                                                await objTradition.GetSourceIDStringAsync(GenericToken)
+                                                    .ConfigureAwait(false);
+                                            await cboTradition.DoThreadSafeAsync(x =>
+                                            {
+                                                if (!string.IsNullOrEmpty(strTraditionSourceIdString))
+                                                    x.SelectedValue = strTraditionSourceIdString;
+                                                if (x.SelectedIndex == -1 && x.Items.Count > 0)
+                                                    x.SelectedIndex = 0;
+                                            }, GenericToken).ConfigureAwait(false);
+                                            await txtTraditionName.RegisterAsyncDataBindingWithDelayAsync(x => x.Text, (x, y) => x.Text = y,
+                                                objTradition,
+                                                nameof(Tradition.Name),
+                                                (x, y) => x.TextChanged += y,
+                                                x => x.GetNameAsync(GenericToken),
+                                                (x, y) => x.SetNameAsync(y, GenericToken),
+                                                1000, GenericToken, GenericToken).ConfigureAwait(false);
+                                        }
+                                    }
+
+                                    await LoadSelectStuffAsync().ConfigureAwait(false);
+
+                                    async Task LoadDatabindingCallbacks2Async()
+                                    {
+                                        using (Timekeeper.StartSyncron("load_frm_career_databindingCallbacks2",
+                                                   op_load_frm_career))
+                                        {
+                                            await lblCMPenalty.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo),
+                                                    CharacterObject,
+                                                    nameof(Character.WoundModifier),
+                                                    x => x.GetWoundModifierAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblCMPhysical.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.ToolTipText = y,
+                                                    CharacterObject,
+                                                    nameof(Character.PhysicalCMToolTip),
+                                                    x => x.GetPhysicalCMToolTipAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblCMPhysical.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo),
+                                                    CharacterObject,
+                                                    nameof(Character.PhysicalCM),
+                                                    x => x.GetPhysicalCMAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblCMPhysicalLabel.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y,
+                                                    CharacterObject,
+                                                    nameof(Character.PhysicalCMLabelText),
+                                                    x => x.GetPhysicalCMLabelTextAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblCMStun.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y,
+                                                    CharacterObject,
+                                                    nameof(Character.DisplayStunCM),
+                                                    x => x.GetDisplayStunCMAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblCMStun.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.ToolTipText = y, CharacterObject,
+                                                    nameof(Character.StunCMToolTip),
+                                                    x => x.GetStunCMToolTipAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblCMStunLabel.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y, CharacterObject,
+                                                    nameof(Character.StunCMLabelText),
+                                                    x => x.GetStunCMLabelTextAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+
+                                            await lblESSMax.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y, CharacterObject,
+                                                    nameof(Character.DisplayEssence),
+                                                    x => x.GetDisplayEssenceAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblCyberwareESS.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y, CharacterObject,
+                                                    nameof(Character.DisplayCyberwareEssence),
+                                                    x => x.GetDisplayCyberwareEssenceAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblBiowareESS.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y, CharacterObject,
+                                                    nameof(Character.DisplayBiowareEssence),
+                                                    x => x.GetDisplayBiowareEssenceAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblEssenceHoleESS.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y, CharacterObject,
+                                                    nameof(Character.DisplayEssenceHole),
+                                                    x => x.GetDisplayEssenceHoleAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+
+                                            await lblArmor.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo),
+                                                    CharacterObject,
+                                                    nameof(Character.TotalArmorRating),
+                                                    x => x.GetTotalArmorRatingAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblArmor.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.ToolTipText = y, CharacterObject,
+                                                    nameof(Character.TotalArmorRatingToolTip),
+                                                    x => x.GetTotalArmorRatingToolTipAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblCMArmor.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo),
+                                                    CharacterObject,
+                                                    nameof(Character.TotalArmorRating),
+                                                    x => x.GetTotalArmorRatingAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblCMArmor.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.ToolTipText = y, CharacterObject,
+                                                    nameof(Character.TotalArmorRatingToolTip),
+                                                    x => x.GetTotalArmorRatingToolTipAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+
+                                            await lblDodge.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y, CharacterObject,
+                                                    nameof(Character.DisplayDodge),
+                                                    x => x.GetDisplayDodgeAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblDodge.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.ToolTipText = y, CharacterObject,
+                                                    nameof(Character.DodgeToolTip),
+                                                    x => x.GetDodgeToolTipAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblCMDodge.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y, CharacterObject,
+                                                    nameof(Character.DisplayDodge),
+                                                    x => x.GetDisplayDodgeAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblCMDodge.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.ToolTipText = y, CharacterObject,
+                                                    nameof(Character.DodgeToolTip),
+                                                    x => x.GetDodgeToolTipAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+
+                                            await lblSpellDefenseIndirectDodge.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.Text = y, CharacterObject,
+                                                nameof(Character.DisplaySpellDefenseIndirectDodge),
+                                                x => x.GetDisplaySpellDefenseIndirectDodgeAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseIndirectDodge.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.ToolTipText = y, CharacterObject,
+                                                nameof(Character.SpellDefenseIndirectDodgeToolTip),
+                                                x => x.GetSpellDefenseIndirectDodgeToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseIndirectSoak.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.Text = y, CharacterObject,
+                                                nameof(Character.DisplaySpellDefenseIndirectSoak),
+                                                x => x.GetDisplaySpellDefenseIndirectSoakAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseIndirectSoak.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.ToolTipText = y, CharacterObject,
+                                                nameof(Character.SpellDefenseIndirectSoakToolTip),
+                                                x => x.GetSpellDefenseIndirectSoakToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseDirectSoakMana.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.Text = y, CharacterObject,
+                                                nameof(Character.DisplaySpellDefenseDirectSoakMana),
+                                                x => x.GetDisplaySpellDefenseDirectSoakManaAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseDirectSoakMana.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.ToolTipText = y, CharacterObject,
+                                                nameof(Character.SpellDefenseDirectSoakManaToolTip),
+                                                x => x.GetSpellDefenseDirectSoakManaToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseDirectSoakPhysical.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.Text = y, CharacterObject,
+                                                nameof(Character.DisplaySpellDefenseDirectSoakPhysical),
+                                                x => x.GetDisplaySpellDefenseDirectSoakPhysicalAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseDirectSoakPhysical.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.ToolTipText = y, CharacterObject,
+                                                nameof(Character.SpellDefenseDirectSoakPhysicalToolTip),
+                                                x => x.GetSpellDefenseDirectSoakPhysicalToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseDetection.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.Text = y, CharacterObject,
+                                                nameof(Character.DisplaySpellDefenseDetection),
+                                                x => x.GetDisplaySpellDefenseDetectionAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseDetection.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.ToolTipText = y, CharacterObject,
+                                                nameof(Character.SpellDefenseDetectionToolTip),
+                                                x => x.GetSpellDefenseDetectionToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseDecAttBOD.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.Text = y, CharacterObject,
+                                                nameof(Character.DisplaySpellDefenseDecreaseBOD),
+                                                x => x.GetDisplaySpellDefenseDecreaseBODAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseDecAttBOD.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.ToolTipText = y, CharacterObject,
+                                                nameof(Character.SpellDefenseDecreaseBODToolTip),
+                                                x => x.GetSpellDefenseDecreaseBODToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseDecAttAGI.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.Text = y, CharacterObject,
+                                                nameof(Character.DisplaySpellDefenseDecreaseAGI),
+                                                x => x.GetDisplaySpellDefenseDecreaseAGIAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseDecAttAGI.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.ToolTipText = y, CharacterObject,
+                                                nameof(Character.SpellDefenseDecreaseAGIToolTip),
+                                                x => x.GetSpellDefenseDecreaseAGIToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseDecAttREA.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.Text = y, CharacterObject,
+                                                nameof(Character.DisplaySpellDefenseDecreaseREA),
+                                                x => x.GetDisplaySpellDefenseDecreaseREAAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseDecAttREA.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.ToolTipText = y, CharacterObject,
+                                                nameof(Character.SpellDefenseDecreaseREAToolTip),
+                                                x => x.GetSpellDefenseDecreaseREAToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseDecAttSTR.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.Text = y, CharacterObject,
+                                                nameof(Character.DisplaySpellDefenseDecreaseSTR),
+                                                x => x.GetDisplaySpellDefenseDecreaseSTRAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseDecAttSTR.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.ToolTipText = y, CharacterObject,
+                                                nameof(Character.SpellDefenseDecreaseSTRToolTip),
+                                                x => x.GetSpellDefenseDecreaseSTRToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseDecAttCHA.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.Text = y, CharacterObject,
+                                                nameof(Character.DisplaySpellDefenseDecreaseCHA),
+                                                x => x.GetDisplaySpellDefenseDecreaseCHAAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseDecAttCHA.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.ToolTipText = y, CharacterObject,
+                                                nameof(Character.SpellDefenseDecreaseCHAToolTip),
+                                                x => x.GetSpellDefenseDecreaseCHAToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseDecAttINT.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.Text = y, CharacterObject,
+                                                nameof(Character.DisplaySpellDefenseDecreaseINT),
+                                                x => x.GetDisplaySpellDefenseDecreaseINTAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseDecAttINT.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.ToolTipText = y, CharacterObject,
+                                                nameof(Character.SpellDefenseDecreaseINTToolTip),
+                                                x => x.GetSpellDefenseDecreaseINTToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseDecAttLOG.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.Text = y, CharacterObject,
+                                                nameof(Character.DisplaySpellDefenseDecreaseLOG),
+                                                x => x.GetDisplaySpellDefenseDecreaseLOGAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseDecAttLOG.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.ToolTipText = y, CharacterObject,
+                                                nameof(Character.SpellDefenseDecreaseLOGToolTip),
+                                                x => x.GetSpellDefenseDecreaseLOGToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseDecAttWIL.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.Text = y, CharacterObject,
+                                                nameof(Character.DisplaySpellDefenseDecreaseWIL),
+                                                x => x.GetDisplaySpellDefenseDecreaseWILAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseDecAttWIL.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.ToolTipText = y, CharacterObject,
+                                                nameof(Character.SpellDefenseDecreaseWILToolTip),
+                                                x => x.GetSpellDefenseDecreaseWILToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseIllusionMana.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.Text = y, CharacterObject,
+                                                nameof(Character.DisplaySpellDefenseIllusionMana),
+                                                x => x.GetDisplaySpellDefenseIllusionManaAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseIllusionMana.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.ToolTipText = y, CharacterObject,
+                                                nameof(Character.SpellDefenseIllusionManaToolTip),
+                                                x => x.GetSpellDefenseIllusionManaToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseIllusionPhysical.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.Text = y, CharacterObject,
+                                                nameof(Character.DisplaySpellDefenseIllusionPhysical),
+                                                x => x.GetDisplaySpellDefenseIllusionPhysicalAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseIllusionPhysical.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.ToolTipText = y, CharacterObject,
+                                                nameof(Character.SpellDefenseIllusionPhysicalToolTip),
+                                                x => x.GetSpellDefenseIllusionPhysicalToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseManipMental.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.Text = y, CharacterObject,
+                                                nameof(Character.DisplaySpellDefenseManipulationMental),
+                                                x => x.GetDisplaySpellDefenseManipulationMentalAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseManipMental.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.ToolTipText = y, CharacterObject,
+                                                nameof(Character.SpellDefenseManipulationMentalToolTip),
+                                                x => x.GetSpellDefenseManipulationMentalToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseManipPhysical.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.Text = y, CharacterObject,
+                                                nameof(Character.DisplaySpellDefenseManipulationPhysical),
+                                                x => x.GetDisplaySpellDefenseManipulationPhysicalAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblSpellDefenseManipPhysical.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.ToolTipText = y, CharacterObject,
+                                                nameof(Character.SpellDefenseManipulationPhysicalToolTip),
+                                                x => x.GetSpellDefenseManipulationPhysicalToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await nudCounterspellingDice.RegisterAsyncDataBindingWithDelayAsync(x => x.ValueAsInt,
+                                                (x, y) => x.ValueAsInt = y,
+                                                CharacterObject,
+                                                nameof(Character.CurrentCounterspellingDice),
+                                                (x, y) => x.ValueChanged += y,
+                                                x => x.GetCurrentCounterspellingDiceAsync(GenericToken),
+                                                (x, y) => x.SetCurrentCounterspellingDiceAsync(y, GenericToken), 250, GenericToken,
                                                 GenericToken).ConfigureAwait(false);
 
-                                        await lblMysticAdeptMAGAdept.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo),
+                                            await nudLiftCarryHits.RegisterAsyncDataBindingWithDelayAsync(x => x.ValueAsInt,
+                                                (x, y) => x.ValueAsInt = y,
                                                 CharacterObject,
-                                                nameof(Character.MysticAdeptPowerPoints),
-                                                x => x.GetMysticAdeptPowerPointsAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await cmdIncreasePowerPoints.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Enabled = y,
+                                                nameof(Character.CurrentLiftCarryHits),
+                                                (x, y) => x.ValueChanged += y,
+                                                x => x.GetCurrentLiftCarryHitsAsync(GenericToken),
+                                                (x, y) => x.SetCurrentLiftCarryHitsAsync(y, GenericToken), 250, GenericToken,
+                                                GenericToken).ConfigureAwait(false);
+
+                                            await lblMovement.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y, CharacterObject,
+                                                    nameof(Character.DisplayMovement),
+                                                    x => x.GetDisplayMovementAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblSwim.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y, CharacterObject,
+                                                    nameof(Character.DisplaySwim),
+                                                    x => x.GetDisplaySwimAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblFly.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y, CharacterObject,
+                                                    nameof(Character.DisplayFly),
+                                                    x => x.GetDisplayFlyAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+
+                                            await lblRemainingNuyen.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y, CharacterObject,
+                                                    nameof(Character.DisplayNuyen),
+                                                    x => x.GetDisplayNuyenAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblCareerKarma.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y, CharacterObject,
+                                                    nameof(Character.DisplayCareerKarma),
+                                                    x => x.GetDisplayCareerKarmaAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblCareerNuyen.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y, CharacterObject,
+                                                    nameof(Character.DisplayCareerNuyen),
+                                                    x => x.GetDisplayCareerNuyenAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+
+                                            await lblStreetCredTotal.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo), CharacterObject,
+                                                    nameof(Character.TotalStreetCred),
+                                                    x => x.GetTotalStreetCredAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblStreetCredTotal.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.ToolTipText = y, CharacterObject,
+                                                    nameof(Character.StreetCredTooltip),
+                                                    x => x.GetStreetCredTooltipAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblNotorietyTotal.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo), CharacterObject,
+                                                    nameof(Character.TotalNotoriety),
+                                                    x => x.GetTotalNotorietyAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblNotorietyTotal.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.ToolTipText = y, CharacterObject,
+                                                    nameof(Character.NotorietyTooltip),
+                                                    x => x.GetNotorietyTooltipAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblPublicAwareTotal.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo), CharacterObject,
+                                                    nameof(Character.TotalPublicAwareness),
+                                                    x => x.GetTotalPublicAwarenessAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblPublicAwareTotal.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.ToolTipText = y, CharacterObject,
+                                                    nameof(Character.PublicAwarenessTooltip),
+                                                    x => x.GetPublicAwarenessTooltipAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblAstralReputationTotal.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo),
+                                                    CharacterObject,
+                                                    nameof(Character.TotalAstralReputation),
+                                                    x => x.GetTotalAstralReputationAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblAstralReputationTotal.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.ToolTipText = y, CharacterObject,
+                                                    nameof(Character.AstralReputationTooltip),
+                                                    x => x.GetAstralReputationTooltipAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblWildReputationTotal.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo),
+                                                    CharacterObject,
+                                                    nameof(Character.TotalWildReputation),
+                                                    x => x.GetTotalWildReputationAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblWildReputationTotal.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.ToolTipText = y, CharacterObject,
+                                                    nameof(Character.WildReputationTooltip),
+                                                    x => x.GetWildReputationTooltipAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+
+                                            await lblMentorSpirit.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y, CharacterObject,
+                                                    nameof(Character.FirstMentorSpiritDisplayName),
+                                                    x => x.GetFirstMentorSpiritDisplayNameAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await txtMentorSpiritInformation.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.Text = y, CharacterObject,
+                                                nameof(Character.FirstMentorSpiritDisplayInformation),
+                                                x => x.GetFirstMentorSpiritDisplayInformationAsync(GenericToken),
+                                                GenericToken).ConfigureAwait(false);
+                                            // Set up databindings toggling between mentor spirit and paragon labels.
+                                            await gpbMentorSpirit.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.Text = y,
                                                 CharacterObject,
-                                                nameof(Character.CanAffordCareerPP),
-                                                x => x.GetCanAffordCareerPPAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                    }
+                                                nameof(Character.RESEnabled),
+                                                async (x, t) =>
+                                                    await LanguageManager.GetStringAsync(await x.GetRESEnabledAsync(t).ConfigureAwait(false)
+                                                    ? "String_Paragon"
+                                                    : "String_MentorSpirit", token: t).ConfigureAwait(false),
+                                                GenericToken).ConfigureAwait(false);
+                                            await lblMentorSpiritLabel.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.Text = y,
+                                                CharacterObject,
+                                                nameof(Character.RESEnabled),
+                                                async (x, t) =>
+                                                    await LanguageManager.GetStringAsync(await x.GetRESEnabledAsync(t).ConfigureAwait(false)
+                                                    ? "Label_Paragon"
+                                                    : "Label_MentorSpirit", token: t).ConfigureAwait(false),
+                                                GenericToken).ConfigureAwait(false);
 
-                                    using (Timekeeper.StartSyncron("load_frm_career_vehicle", op_load_frm_career))
-                                    {
-                                        // Populate vehicle weapon fire mode list.
-                                        using (new FetchSafelyFromSafeObjectPool<List<ListItem>>(
-                                                   Utils.ListItemListPool, out List<ListItem> lstFireModes))
-                                        {
-                                            foreach (FiringMode mode in
-                                                     Enum.GetValues(typeof(FiringMode)))
-                                            {
-                                                if (mode == FiringMode.NumFiringModes)
-                                                    continue;
-                                                lstFireModes.Add(new ListItem(mode,
-                                                    await LanguageManager
-                                                        .GetStringAsync("Enum_" + mode, token: GenericToken)
-                                                        .ConfigureAwait(false)));
-                                            }
+                                            await lblSurprise.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.ToolTipText = y, CharacterObject,
+                                                    nameof(Character.SurpriseToolTip),
+                                                    x => x.GetSurpriseToolTipAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblSurprise.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo), CharacterObject,
+                                                nameof(Character.Surprise),
+                                                x => x.GetSurpriseAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblComposure.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.ToolTipText = y, CharacterObject,
+                                                    nameof(Character.ComposureToolTip),
+                                                    x => x.GetComposureToolTipAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblComposure.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo), CharacterObject,
+                                                nameof(Character.Composure),
+                                                x => x.GetComposureAsync(GenericToken), GenericToken).ConfigureAwait(false);
+                                            await lblJudgeIntentions.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.ToolTipText = y, CharacterObject,
+                                                    nameof(Character.JudgeIntentionsToolTip),
+                                                    x => x.GetJudgeIntentionsToolTipAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblJudgeIntentions.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo),
+                                                    CharacterObject,
+                                                    nameof(Character.JudgeIntentions),
+                                                    x => x.GetJudgeIntentionsAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblLiftCarry.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.ToolTipText = y, CharacterObject,
+                                                    nameof(Character.LiftAndCarryToolTip),
+                                                    x => x.GetLiftAndCarryToolTipAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblLiftCarry.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo),
+                                                    CharacterObject,
+                                                    nameof(Character.LiftAndCarry),
+                                                    x => x.GetLiftAndCarryAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblMemory.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.ToolTipText = y, CharacterObject,
+                                                    nameof(Character.MemoryToolTip),
+                                                    x => x.GetMemoryToolTipAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblMemory.RegisterOneWayAsyncDataBindingAsync(
+                                                (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo), CharacterObject,
+                                                nameof(Character.Memory),
+                                                x => x.GetMemoryAsync(GenericToken), GenericToken).ConfigureAwait(false);
 
-                                            await cboVehicleWeaponFiringMode.PopulateWithListItemsAsync(
-                                                lstFireModes, GenericToken).ConfigureAwait(false);
+                                            await lblLiftCarryLimits.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y, CharacterObject,
+                                                    nameof(Character.LiftAndCarryLimits),
+                                                    x => x.GetLiftAndCarryLimitsAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+
+                                            await lblINI.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.ToolTipText = y, CharacterObject,
+                                                    nameof(Character.InitiativeToolTip),
+                                                    x => x.GetInitiativeToolTipAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblINI.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y, CharacterObject,
+                                                    nameof(Character.Initiative),
+                                                    x => x.GetInitiativeAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblAstralINI.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.ToolTipText = y, CharacterObject,
+                                                    nameof(Character.AstralInitiativeToolTip),
+                                                    x => x.GetAstralInitiativeToolTipAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblAstralINI.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y, CharacterObject,
+                                                    nameof(Character.AstralInitiative),
+                                                    x => x.GetAstralInitiativeAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblMatrixINI.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.ToolTipText = y, CharacterObject,
+                                                    nameof(Character.MatrixInitiativeToolTip),
+                                                    x => x.GetMatrixInitiativeToolTipAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblMatrixINI.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y, CharacterObject,
+                                                    nameof(Character.MatrixInitiative),
+                                                    x => x.GetMatrixInitiativeAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblMatrixINICold.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.ToolTipText = y, CharacterObject,
+                                                    nameof(Character.MatrixInitiativeColdToolTip),
+                                                    x => x.GetMatrixInitiativeColdToolTipAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblMatrixINICold.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y, CharacterObject,
+                                                    nameof(Character.MatrixInitiativeCold),
+                                                    x => x.GetMatrixInitiativeColdAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblMatrixINIHot.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.ToolTipText = y, CharacterObject,
+                                                    nameof(Character.MatrixInitiativeHotToolTip),
+                                                    x => x.GetMatrixInitiativeHotToolTipAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblMatrixINIHot.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y, CharacterObject,
+                                                    nameof(Character.MatrixInitiativeHot),
+                                                    x => x.GetMatrixInitiativeHotAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblRiggingINI.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.ToolTipText = y, CharacterObject,
+                                                    nameof(Character.InitiativeToolTip),
+                                                    x => x.GetInitiativeToolTipAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblRiggingINI.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y, CharacterObject,
+                                                    nameof(Character.Initiative),
+                                                    x => x.GetInitiativeAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+
+                                            await cmdBurnStreetCred.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Enabled = y, CharacterObject,
+                                                    nameof(Character.CanBurnStreetCred),
+                                                    x => x.GetCanBurnStreetCredAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblEDGInfo.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y, CharacterObject,
+                                                    nameof(Character.EdgeRemainingString),
+                                                    x => x.GetEdgeRemainingStringAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+
+                                            await lblCMDamageResistancePool.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.ToolTipText = y, CharacterObject,
+                                                    nameof(Character.DamageResistancePoolToolTip),
+                                                    x => x.GetDamageResistancePoolToolTipAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblCMDamageResistancePool.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo),
+                                                    CharacterObject,
+                                                    nameof(Character.DamageResistancePool),
+                                                    x => x.GetDamageResistancePoolAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblCMPhysicalRecoveryPool.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo),
+                                                    CharacterObject,
+                                                    nameof(Character.PhysicalCMNaturalRecovery),
+                                                    x => x.GetPhysicalCMNaturalRecoveryAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await lblCMStunRecoveryPool.RegisterOneWayAsyncDataBindingAsync(
+                                                    (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo),
+                                                    CharacterObject,
+                                                    nameof(Character.StunCMNaturalRecovery),
+                                                    x => x.GetStunCMNaturalRecoveryAsync(GenericToken), GenericToken)
+                                                .ConfigureAwait(false);
                                         }
                                     }
 
-                                    using (Timekeeper.StartSyncron("load_frm_career_selectStuff", op_load_frm_career))
+                                    await LoadDatabindingCallbacks2Async().ConfigureAwait(false);
+
+                                    async Task LoadMiscstuffAsync()
                                     {
-                                        string strTraditionSourceIdString =
-                                            await objTradition.GetSourceIDStringAsync(GenericToken)
-                                                .ConfigureAwait(false);
-                                        await cboTradition.DoThreadSafeAsync(x =>
+                                        using (Timekeeper.StartSyncron("load_frm_career_miscstuff", op_load_frm_career))
                                         {
-                                            if (!string.IsNullOrEmpty(strTraditionSourceIdString))
-                                                x.SelectedValue = strTraditionSourceIdString;
-                                            if (x.SelectedIndex == -1 && x.Items.Count > 0)
-                                                x.SelectedIndex = 0;
-                                        }, GenericToken).ConfigureAwait(false);
-                                        await txtTraditionName.RegisterAsyncDataBindingWithDelayAsync(x => x.Text, (x, y) => x.Text = y,
-                                            objTradition,
-                                            nameof(Tradition.Name),
-                                            (x, y) => x.TextChanged += y,
-                                            x => x.GetNameAsync(GenericToken),
-                                            (x, y) => x.SetNameAsync(y, GenericToken),
-                                            1000, GenericToken, GenericToken).ConfigureAwait(false);
-                                    }
+                                            await cboContactRole.PopulateWithListItemsAsync(
+                                                await CharacterObject.ContactArchetypesAsync(token: GenericToken).ConfigureAwait(false),
+                                                token: GenericToken).ConfigureAwait(false);
+                                            await PopulateContactComboBoxValues(
+                                                cboContactMetatype,
+                                                cboPetMetatype,
+                                                cboContactGender,
+                                                cboContactAge,
+                                                cboContactPersonalLife,
+                                                cboContactType,
+                                                cboContactPreferredPayment,
+                                                cboContactHobbiesVice,
+                                                GenericToken).ConfigureAwait(false);
 
-                                    using (Timekeeper.StartSyncron("load_frm_career_databindingCallbacks2",
-                                               op_load_frm_career))
-                                    {
-                                        await lblCMPenalty.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo),
-                                                CharacterObject,
-                                                nameof(Character.WoundModifier),
-                                                x => x.GetWoundModifierAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblCMPhysical.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.ToolTipText = y,
-                                                CharacterObject,
-                                                nameof(Character.PhysicalCMToolTip),
-                                                x => x.GetPhysicalCMToolTipAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblCMPhysical.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo),
-                                                CharacterObject,
-                                                nameof(Character.PhysicalCM),
-                                                x => x.GetPhysicalCMAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblCMPhysicalLabel.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y,
-                                                CharacterObject,
-                                                nameof(Character.PhysicalCMLabelText),
-                                                x => x.GetPhysicalCMLabelTextAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblCMStun.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y,
-                                                CharacterObject,
-                                                nameof(Character.DisplayStunCM),
-                                                x => x.GetDisplayStunCMAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblCMStun.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.ToolTipText = y, CharacterObject,
-                                                nameof(Character.StunCMToolTip),
-                                                x => x.GetStunCMToolTipAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblCMStunLabel.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y, CharacterObject,
-                                                nameof(Character.StunCMLabelText),
-                                                x => x.GetStunCMLabelTextAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
+                                            await SetTooltips(GenericToken).ConfigureAwait(false);
 
-                                        await lblESSMax.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y, CharacterObject,
-                                                nameof(Character.DisplayEssence),
-                                                x => x.GetDisplayEssenceAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblCyberwareESS.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y, CharacterObject,
-                                                nameof(Character.DisplayCyberwareEssence),
-                                                x => x.GetDisplayCyberwareEssenceAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblBiowareESS.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y, CharacterObject,
-                                                nameof(Character.DisplayBiowareEssence),
-                                                x => x.GetDisplayBiowareEssenceAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblEssenceHoleESS.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y, CharacterObject,
-                                                nameof(Character.DisplayEssenceHole),
-                                                x => x.GetDisplayEssenceHoleAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
+                                            await RefreshAttributes(pnlAttributes, null, lblAttributes, -1, -1,
+                                                    await lblAttributesAug.DoThreadSafeFuncAsync(
+                                                            x => x.PreferredWidth, GenericToken)
+                                                        .ConfigureAwait(false),
+                                                    await lblAttributesMetatype.DoThreadSafeFuncAsync(
+                                                            x => x.PreferredWidth, GenericToken)
+                                                        .ConfigureAwait(false), GenericToken)
+                                                .ConfigureAwait(false);
 
-                                        await lblArmor.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo),
-                                                CharacterObject,
-                                                nameof(Character.TotalArmorRating),
-                                                x => x.GetTotalArmorRatingAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblArmor.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.ToolTipText = y, CharacterObject,
-                                                nameof(Character.TotalArmorRatingToolTip),
-                                                x => x.GetTotalArmorRatingToolTipAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblCMArmor.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo),
-                                                CharacterObject,
-                                                nameof(Character.TotalArmorRating),
-                                                x => x.GetTotalArmorRatingAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblCMArmor.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.ToolTipText = y, CharacterObject,
-                                                nameof(Character.TotalArmorRatingToolTip),
-                                                x => x.GetTotalArmorRatingToolTipAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
+                                            CharacterObject.AttributeSection.Attributes.BeforeClearCollectionChangedAsync
+                                                += AttributeBeforeClearCollectionChanged;
+                                            CharacterObject.AttributeSection.Attributes.CollectionChangedAsync
+                                                += AttributeCollectionChanged;
 
-                                        await lblDodge.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y, CharacterObject,
-                                                nameof(Character.DisplayDodge),
-                                                x => x.GetDisplayDodgeAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblDodge.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.ToolTipText = y, CharacterObject,
-                                                nameof(Character.DodgeToolTip),
-                                                x => x.GetDodgeToolTipAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblCMDodge.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y, CharacterObject,
-                                                nameof(Character.DisplayDodge),
-                                                x => x.GetDisplayDodgeAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblCMDodge.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.ToolTipText = y, CharacterObject,
-                                                nameof(Character.DodgeToolTip),
-                                                x => x.GetDodgeToolTipAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-
-                                        await lblSpellDefenseIndirectDodge.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.Text = y, CharacterObject,
-                                            nameof(Character.DisplaySpellDefenseIndirectDodge),
-                                            x => x.GetDisplaySpellDefenseIndirectDodgeAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseIndirectDodge.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.ToolTipText = y, CharacterObject,
-                                            nameof(Character.SpellDefenseIndirectDodgeToolTip),
-                                            x => x.GetSpellDefenseIndirectDodgeToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseIndirectSoak.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.Text = y, CharacterObject,
-                                            nameof(Character.DisplaySpellDefenseIndirectSoak),
-                                            x => x.GetDisplaySpellDefenseIndirectSoakAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseIndirectSoak.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.ToolTipText = y, CharacterObject,
-                                            nameof(Character.SpellDefenseIndirectSoakToolTip),
-                                            x => x.GetSpellDefenseIndirectSoakToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseDirectSoakMana.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.Text = y, CharacterObject,
-                                            nameof(Character.DisplaySpellDefenseDirectSoakMana),
-                                            x => x.GetDisplaySpellDefenseDirectSoakManaAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseDirectSoakMana.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.ToolTipText = y, CharacterObject,
-                                            nameof(Character.SpellDefenseDirectSoakManaToolTip),
-                                            x => x.GetSpellDefenseDirectSoakManaToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseDirectSoakPhysical.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.Text = y, CharacterObject,
-                                            nameof(Character.DisplaySpellDefenseDirectSoakPhysical),
-                                            x => x.GetDisplaySpellDefenseDirectSoakPhysicalAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseDirectSoakPhysical.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.ToolTipText = y, CharacterObject,
-                                            nameof(Character.SpellDefenseDirectSoakPhysicalToolTip),
-                                            x => x.GetSpellDefenseDirectSoakPhysicalToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseDetection.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.Text = y, CharacterObject,
-                                            nameof(Character.DisplaySpellDefenseDetection),
-                                            x => x.GetDisplaySpellDefenseDetectionAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseDetection.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.ToolTipText = y, CharacterObject,
-                                            nameof(Character.SpellDefenseDetectionToolTip),
-                                            x => x.GetSpellDefenseDetectionToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseDecAttBOD.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.Text = y, CharacterObject,
-                                            nameof(Character.DisplaySpellDefenseDecreaseBOD),
-                                            x => x.GetDisplaySpellDefenseDecreaseBODAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseDecAttBOD.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.ToolTipText = y, CharacterObject,
-                                            nameof(Character.SpellDefenseDecreaseBODToolTip),
-                                            x => x.GetSpellDefenseDecreaseBODToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseDecAttAGI.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.Text = y, CharacterObject,
-                                            nameof(Character.DisplaySpellDefenseDecreaseAGI),
-                                            x => x.GetDisplaySpellDefenseDecreaseAGIAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseDecAttAGI.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.ToolTipText = y, CharacterObject,
-                                            nameof(Character.SpellDefenseDecreaseAGIToolTip),
-                                            x => x.GetSpellDefenseDecreaseAGIToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseDecAttREA.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.Text = y, CharacterObject,
-                                            nameof(Character.DisplaySpellDefenseDecreaseREA),
-                                            x => x.GetDisplaySpellDefenseDecreaseREAAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseDecAttREA.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.ToolTipText = y, CharacterObject,
-                                            nameof(Character.SpellDefenseDecreaseREAToolTip),
-                                            x => x.GetSpellDefenseDecreaseREAToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseDecAttSTR.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.Text = y, CharacterObject,
-                                            nameof(Character.DisplaySpellDefenseDecreaseSTR),
-                                            x => x.GetDisplaySpellDefenseDecreaseSTRAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseDecAttSTR.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.ToolTipText = y, CharacterObject,
-                                            nameof(Character.SpellDefenseDecreaseSTRToolTip),
-                                            x => x.GetSpellDefenseDecreaseSTRToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseDecAttCHA.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.Text = y, CharacterObject,
-                                            nameof(Character.DisplaySpellDefenseDecreaseCHA),
-                                            x => x.GetDisplaySpellDefenseDecreaseCHAAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseDecAttCHA.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.ToolTipText = y, CharacterObject,
-                                            nameof(Character.SpellDefenseDecreaseCHAToolTip),
-                                            x => x.GetSpellDefenseDecreaseCHAToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseDecAttINT.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.Text = y, CharacterObject,
-                                            nameof(Character.DisplaySpellDefenseDecreaseINT),
-                                            x => x.GetDisplaySpellDefenseDecreaseINTAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseDecAttINT.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.ToolTipText = y, CharacterObject,
-                                            nameof(Character.SpellDefenseDecreaseINTToolTip),
-                                            x => x.GetSpellDefenseDecreaseINTToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseDecAttLOG.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.Text = y, CharacterObject,
-                                            nameof(Character.DisplaySpellDefenseDecreaseLOG),
-                                            x => x.GetDisplaySpellDefenseDecreaseLOGAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseDecAttLOG.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.ToolTipText = y, CharacterObject,
-                                            nameof(Character.SpellDefenseDecreaseLOGToolTip),
-                                            x => x.GetSpellDefenseDecreaseLOGToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseDecAttWIL.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.Text = y, CharacterObject,
-                                            nameof(Character.DisplaySpellDefenseDecreaseWIL),
-                                            x => x.GetDisplaySpellDefenseDecreaseWILAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseDecAttWIL.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.ToolTipText = y, CharacterObject,
-                                            nameof(Character.SpellDefenseDecreaseWILToolTip),
-                                            x => x.GetSpellDefenseDecreaseWILToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseIllusionMana.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.Text = y, CharacterObject,
-                                            nameof(Character.DisplaySpellDefenseIllusionMana),
-                                            x => x.GetDisplaySpellDefenseIllusionManaAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseIllusionMana.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.ToolTipText = y, CharacterObject,
-                                            nameof(Character.SpellDefenseIllusionManaToolTip),
-                                            x => x.GetSpellDefenseIllusionManaToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseIllusionPhysical.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.Text = y, CharacterObject,
-                                            nameof(Character.DisplaySpellDefenseIllusionPhysical),
-                                            x => x.GetDisplaySpellDefenseIllusionPhysicalAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseIllusionPhysical.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.ToolTipText = y, CharacterObject,
-                                            nameof(Character.SpellDefenseIllusionPhysicalToolTip),
-                                            x => x.GetSpellDefenseIllusionPhysicalToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseManipMental.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.Text = y, CharacterObject,
-                                            nameof(Character.DisplaySpellDefenseManipulationMental),
-                                            x => x.GetDisplaySpellDefenseManipulationMentalAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseManipMental.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.ToolTipText = y, CharacterObject,
-                                            nameof(Character.SpellDefenseManipulationMentalToolTip),
-                                            x => x.GetSpellDefenseManipulationMentalToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseManipPhysical.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.Text = y, CharacterObject,
-                                            nameof(Character.DisplaySpellDefenseManipulationPhysical),
-                                            x => x.GetDisplaySpellDefenseManipulationPhysicalAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblSpellDefenseManipPhysical.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.ToolTipText = y, CharacterObject,
-                                            nameof(Character.SpellDefenseManipulationPhysicalToolTip),
-                                            x => x.GetSpellDefenseManipulationPhysicalToolTipAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await nudCounterspellingDice.RegisterAsyncDataBindingWithDelayAsync(x => x.ValueAsInt,
-                                            (x, y) => x.ValueAsInt = y,
-                                            CharacterObject,
-                                            nameof(Character.CurrentCounterspellingDice),
-                                            (x, y) => x.ValueChanged += y,
-                                            x => x.GetCurrentCounterspellingDiceAsync(GenericToken),
-                                            (x, y) => x.SetCurrentCounterspellingDiceAsync(y, GenericToken), 250, GenericToken,
-                                            GenericToken).ConfigureAwait(false);
-
-                                        await nudLiftCarryHits.RegisterAsyncDataBindingWithDelayAsync(x => x.ValueAsInt,
-                                            (x, y) => x.ValueAsInt = y,
-                                            CharacterObject,
-                                            nameof(Character.CurrentLiftCarryHits),
-                                            (x, y) => x.ValueChanged += y,
-                                            x => x.GetCurrentLiftCarryHitsAsync(GenericToken),
-                                            (x, y) => x.SetCurrentLiftCarryHitsAsync(y, GenericToken), 250, GenericToken,
-                                            GenericToken).ConfigureAwait(false);
-
-                                        await lblMovement.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y, CharacterObject,
-                                                nameof(Character.DisplayMovement),
-                                                x => x.GetDisplayMovementAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblSwim.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y, CharacterObject,
-                                                nameof(Character.DisplaySwim),
-                                                x => x.GetDisplaySwimAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblFly.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y, CharacterObject,
-                                                nameof(Character.DisplayFly),
-                                                x => x.GetDisplayFlyAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-
-                                        await lblRemainingNuyen.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y, CharacterObject,
-                                                nameof(Character.DisplayNuyen),
-                                                x => x.GetDisplayNuyenAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblCareerKarma.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y, CharacterObject,
-                                                nameof(Character.DisplayCareerKarma),
-                                                x => x.GetDisplayCareerKarmaAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblCareerNuyen.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y, CharacterObject,
-                                                nameof(Character.DisplayCareerNuyen),
-                                                x => x.GetDisplayCareerNuyenAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-
-                                        await lblStreetCredTotal.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo), CharacterObject,
-                                                nameof(Character.TotalStreetCred),
-                                                x => x.GetTotalStreetCredAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblStreetCredTotal.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.ToolTipText = y, CharacterObject,
-                                                nameof(Character.StreetCredTooltip),
-                                                x => x.GetStreetCredTooltipAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblNotorietyTotal.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo), CharacterObject,
-                                                nameof(Character.TotalNotoriety),
-                                                x => x.GetTotalNotorietyAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblNotorietyTotal.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.ToolTipText = y, CharacterObject,
-                                                nameof(Character.NotorietyTooltip),
-                                                x => x.GetNotorietyTooltipAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblPublicAwareTotal.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo), CharacterObject,
-                                                nameof(Character.TotalPublicAwareness),
-                                                x => x.GetTotalPublicAwarenessAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblPublicAwareTotal.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.ToolTipText = y, CharacterObject,
-                                                nameof(Character.PublicAwarenessTooltip),
-                                                x => x.GetPublicAwarenessTooltipAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblAstralReputationTotal.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo),
-                                                CharacterObject,
-                                                nameof(Character.TotalAstralReputation),
-                                                x => x.GetTotalAstralReputationAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblAstralReputationTotal.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.ToolTipText = y, CharacterObject,
-                                                nameof(Character.AstralReputationTooltip),
-                                                x => x.GetAstralReputationTooltipAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblWildReputationTotal.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo),
-                                                CharacterObject,
-                                                nameof(Character.TotalWildReputation),
-                                                x => x.GetTotalWildReputationAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblWildReputationTotal.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.ToolTipText = y, CharacterObject,
-                                                nameof(Character.WildReputationTooltip),
-                                                x => x.GetWildReputationTooltipAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-
-                                        await lblMentorSpirit.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y, CharacterObject,
-                                                nameof(Character.FirstMentorSpiritDisplayName),
-                                                x => x.GetFirstMentorSpiritDisplayNameAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await txtMentorSpiritInformation.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.Text = y, CharacterObject,
-                                            nameof(Character.FirstMentorSpiritDisplayInformation),
-                                            x => x.GetFirstMentorSpiritDisplayInformationAsync(GenericToken),
-                                            GenericToken).ConfigureAwait(false);
-                                        // Set up databindings toggling between mentor spirit and paragon labels.
-                                        await gpbMentorSpirit.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.Text = y,
-                                            CharacterObject,
-                                            nameof(Character.RESEnabled),
-                                            async (x, t) =>
-                                                await LanguageManager.GetStringAsync(await x.GetRESEnabledAsync(t).ConfigureAwait(false)
-                                                ? "String_Paragon"
-                                                : "String_MentorSpirit", token: t).ConfigureAwait(false),
-                                            GenericToken).ConfigureAwait(false);
-                                        await lblMentorSpiritLabel.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.Text = y,
-                                            CharacterObject,
-                                            nameof(Character.RESEnabled),
-                                            async (x, t) =>
-                                                await LanguageManager.GetStringAsync(await x.GetRESEnabledAsync(t).ConfigureAwait(false)
-                                                ? "Label_Paragon"
-                                                : "Label_MentorSpirit", token: t).ConfigureAwait(false),
-                                            GenericToken).ConfigureAwait(false);
-
-                                        await lblSurprise.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.ToolTipText = y, CharacterObject,
-                                                nameof(Character.SurpriseToolTip),
-                                                x => x.GetSurpriseToolTipAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblSurprise.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo), CharacterObject,
-                                            nameof(Character.Surprise),
-                                            x => x.GetSurpriseAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblComposure.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.ToolTipText = y, CharacterObject,
-                                                nameof(Character.ComposureToolTip),
-                                                x => x.GetComposureToolTipAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblComposure.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo), CharacterObject,
-                                            nameof(Character.Composure),
-                                            x => x.GetComposureAsync(GenericToken), GenericToken).ConfigureAwait(false);
-                                        await lblJudgeIntentions.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.ToolTipText = y, CharacterObject,
-                                                nameof(Character.JudgeIntentionsToolTip),
-                                                x => x.GetJudgeIntentionsToolTipAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblJudgeIntentions.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo),
-                                                CharacterObject,
-                                                nameof(Character.JudgeIntentions),
-                                                x => x.GetJudgeIntentionsAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblLiftCarry.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.ToolTipText = y, CharacterObject,
-                                                nameof(Character.LiftAndCarryToolTip),
-                                                x => x.GetLiftAndCarryToolTipAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblLiftCarry.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo),
-                                                CharacterObject,
-                                                nameof(Character.LiftAndCarry),
-                                                x => x.GetLiftAndCarryAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblMemory.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.ToolTipText = y, CharacterObject,
-                                                nameof(Character.MemoryToolTip),
-                                                x => x.GetMemoryToolTipAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblMemory.RegisterOneWayAsyncDataBindingAsync(
-                                            (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo), CharacterObject,
-                                            nameof(Character.Memory),
-                                            x => x.GetMemoryAsync(GenericToken), GenericToken).ConfigureAwait(false);
-
-                                        await lblLiftCarryLimits.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y, CharacterObject,
-                                                nameof(Character.LiftAndCarryLimits),
-                                                x => x.GetLiftAndCarryLimitsAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-
-                                        await lblINI.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.ToolTipText = y, CharacterObject,
-                                                nameof(Character.InitiativeToolTip),
-                                                x => x.GetInitiativeToolTipAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblINI.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y, CharacterObject,
-                                                nameof(Character.Initiative),
-                                                x => x.GetInitiativeAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblAstralINI.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.ToolTipText = y, CharacterObject,
-                                                nameof(Character.AstralInitiativeToolTip),
-                                                x => x.GetAstralInitiativeToolTipAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblAstralINI.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y, CharacterObject,
-                                                nameof(Character.AstralInitiative),
-                                                x => x.GetAstralInitiativeAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblMatrixINI.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.ToolTipText = y, CharacterObject,
-                                                nameof(Character.MatrixInitiativeToolTip),
-                                                x => x.GetMatrixInitiativeToolTipAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblMatrixINI.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y, CharacterObject,
-                                                nameof(Character.MatrixInitiative),
-                                                x => x.GetMatrixInitiativeAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblMatrixINICold.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.ToolTipText = y, CharacterObject,
-                                                nameof(Character.MatrixInitiativeColdToolTip),
-                                                x => x.GetMatrixInitiativeColdToolTipAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblMatrixINICold.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y, CharacterObject,
-                                                nameof(Character.MatrixInitiativeCold),
-                                                x => x.GetMatrixInitiativeColdAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblMatrixINIHot.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.ToolTipText = y, CharacterObject,
-                                                nameof(Character.MatrixInitiativeHotToolTip),
-                                                x => x.GetMatrixInitiativeHotToolTipAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblMatrixINIHot.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y, CharacterObject,
-                                                nameof(Character.MatrixInitiativeHot),
-                                                x => x.GetMatrixInitiativeHotAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblRiggingINI.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.ToolTipText = y, CharacterObject,
-                                                nameof(Character.InitiativeToolTip),
-                                                x => x.GetInitiativeToolTipAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblRiggingINI.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y, CharacterObject,
-                                                nameof(Character.Initiative),
-                                                x => x.GetInitiativeAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-
-                                        await cmdBurnStreetCred.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Enabled = y, CharacterObject,
-                                                nameof(Character.CanBurnStreetCred),
-                                                x => x.GetCanBurnStreetCredAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblEDGInfo.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y, CharacterObject,
-                                                nameof(Character.EdgeRemainingString),
-                                                x => x.GetEdgeRemainingStringAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-
-                                        await lblCMDamageResistancePool.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.ToolTipText = y, CharacterObject,
-                                                nameof(Character.DamageResistancePoolToolTip),
-                                                x => x.GetDamageResistancePoolToolTipAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblCMDamageResistancePool.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo),
-                                                CharacterObject,
-                                                nameof(Character.DamageResistancePool),
-                                                x => x.GetDamageResistancePoolAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblCMPhysicalRecoveryPool.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo),
-                                                CharacterObject,
-                                                nameof(Character.PhysicalCMNaturalRecovery),
-                                                x => x.GetPhysicalCMNaturalRecoveryAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await lblCMStunRecoveryPool.RegisterOneWayAsyncDataBindingAsync(
-                                                (x, y) => x.Text = y.ToString(GlobalSettings.CultureInfo),
-                                                CharacterObject,
-                                                nameof(Character.StunCMNaturalRecovery),
-                                                x => x.GetStunCMNaturalRecoveryAsync(GenericToken), GenericToken)
-                                            .ConfigureAwait(false);
-                                    }
-
-                                    using (Timekeeper.StartSyncron("load_frm_career_miscstuff", op_load_frm_career))
-                                    {
-                                        await cboContactRole.PopulateWithListItemsAsync(
-                                            await CharacterObject.ContactArchetypesAsync(token: GenericToken).ConfigureAwait(false),
-                                            token: GenericToken).ConfigureAwait(false);
-                                        await PopulateContactComboBoxValues(
-                                            cboContactMetatype,
-                                            cboPetMetatype,
-                                            cboContactGender,
-                                            cboContactAge,
-                                            cboContactPersonalLife,
-                                            cboContactType,
-                                            cboContactPreferredPayment,
-                                            cboContactHobbiesVice,
-                                            GenericToken).ConfigureAwait(false);
-
-                                        await SetTooltips(GenericToken).ConfigureAwait(false);
-
-                                        await RefreshAttributes(pnlAttributes, null, lblAttributes, -1, -1,
-                                                await lblAttributesAug.DoThreadSafeFuncAsync(
-                                                        x => x.PreferredWidth, GenericToken)
-                                                    .ConfigureAwait(false),
-                                                await lblAttributesMetatype.DoThreadSafeFuncAsync(
-                                                        x => x.PreferredWidth, GenericToken)
-                                                    .ConfigureAwait(false), GenericToken)
-                                            .ConfigureAwait(false);
-
-                                        CharacterObject.AttributeSection.Attributes.BeforeClearCollectionChangedAsync
-                                            += AttributeBeforeClearCollectionChanged;
-                                        CharacterObject.AttributeSection.Attributes.CollectionChangedAsync
-                                            += AttributeCollectionChanged;
-
-                                        // Condition Monitor.
-                                        await ProcessCharacterConditionMonitorBoxDisplays(
-                                            panPhysicalCM,
-                                            await CharacterObject.GetPhysicalCMAsync(GenericToken)
-                                                .ConfigureAwait(false),
-                                            await CharacterObject.GetCMThresholdAsync(GenericToken)
-                                                .ConfigureAwait(false),
-                                            await CharacterObject.GetPhysicalCMThresholdOffsetAsync(GenericToken)
-                                                .ConfigureAwait(false),
-                                            await CharacterObject.GetCMOverflowAsync(GenericToken)
-                                                .ConfigureAwait(false),
-                                            chkPhysicalCM_CheckedChanged, true,
-                                            await CharacterObject.GetPhysicalCMFilledAsync(GenericToken).ConfigureAwait(false),
-                                            GenericToken).ConfigureAwait(false);
-                                        await ProcessCharacterConditionMonitorBoxDisplays(
-                                                panStunCM,
-                                                await CharacterObject.GetStunCMAsync(GenericToken)
+                                            // Condition Monitor.
+                                            await ProcessCharacterConditionMonitorBoxDisplays(
+                                                panPhysicalCM,
+                                                await CharacterObject.GetPhysicalCMAsync(GenericToken)
                                                     .ConfigureAwait(false),
                                                 await CharacterObject.GetCMThresholdAsync(GenericToken)
                                                     .ConfigureAwait(false),
-                                                await CharacterObject.GetStunCMThresholdOffsetAsync(GenericToken)
-                                                    .ConfigureAwait(false), 0,
-                                                chkStunCM_CheckedChanged, true,
-                                                await CharacterObject.GetStunCMFilledAsync(GenericToken).ConfigureAwait(false),
-                                                GenericToken)
-                                            .ConfigureAwait(false);
+                                                await CharacterObject.GetPhysicalCMThresholdOffsetAsync(GenericToken)
+                                                    .ConfigureAwait(false),
+                                                await CharacterObject.GetCMOverflowAsync(GenericToken)
+                                                    .ConfigureAwait(false),
+                                                chkPhysicalCM_CheckedChanged, true,
+                                                await CharacterObject.GetPhysicalCMFilledAsync(GenericToken).ConfigureAwait(false),
+                                                GenericToken).ConfigureAwait(false);
+                                            await ProcessCharacterConditionMonitorBoxDisplays(
+                                                    panStunCM,
+                                                    await CharacterObject.GetStunCMAsync(GenericToken)
+                                                        .ConfigureAwait(false),
+                                                    await CharacterObject.GetCMThresholdAsync(GenericToken)
+                                                        .ConfigureAwait(false),
+                                                    await CharacterObject.GetStunCMThresholdOffsetAsync(GenericToken)
+                                                        .ConfigureAwait(false), 0,
+                                                    chkStunCM_CheckedChanged, true,
+                                                    await CharacterObject.GetStunCMFilledAsync(GenericToken).ConfigureAwait(false),
+                                                    GenericToken)
+                                                .ConfigureAwait(false);
 
-                                        await RefreshPasteStatus(GenericToken).ConfigureAwait(false);
-                                        await ProcessMugshot(GenericToken).ConfigureAwait(false);
-                                        // Stupid hack to get the MDI icon to show up properly.
-                                        await this.DoThreadSafeFuncAsync(x => x.Icon = x.Icon.Clone() as Icon,
-                                                GenericToken)
-                                            .ConfigureAwait(false);
+                                            await RefreshPasteStatus(GenericToken).ConfigureAwait(false);
+                                            await ProcessMugshot(GenericToken).ConfigureAwait(false);
+                                            // Stupid hack to get the MDI icon to show up properly.
+                                            await this.DoThreadSafeFuncAsync(x => x.Icon = x.Icon.Clone() as Icon,
+                                                    GenericToken)
+                                                .ConfigureAwait(false);
+                                        }
                                     }
+
+                                    await LoadMiscstuffAsync().ConfigureAwait(false);
 
                                     using (CustomActivity op_load_frm_career_longloads
                                            = Timekeeper.StartSyncron("load_frm_career_longloads",
                                                op_load_frm_career))
                                     {
-                                        using (Timekeeper.StartSyncron(
-                                                   "load_frm_career_Run through all appropriate property changers",
-                                                   op_load_frm_career_longloads))
+                                        async Task LoadRunthroughallappropriatepropertychangersAsync()
                                         {
-                                            // Run through all appropriate property changers
-                                            await OnCharacterPropertyChanged(this,
-                                                new MultiplePropertiesChangedEventArgs(typeof(Character).GetProperties()
-                                                    .Select(x => x.Name)), GenericToken).ConfigureAwait(false);
+                                            using (Timekeeper.StartSyncron(
+                                                       "load_frm_career_Run through all appropriate property changers",
+                                                       op_load_frm_career_longloads))
+                                            {
+                                                // Run through all appropriate property changers
+                                                await OnCharacterPropertyChanged(this,
+                                                    new MultiplePropertiesChangedEventArgs(typeof(Character).GetProperties()
+                                                        .Select(x => x.Name)), GenericToken).ConfigureAwait(false);
+                                            }
                                         }
 
-                                        using (Timekeeper.StartSyncron(
-                                                   "load_frm_career_tabPowerUc.RealLoad()",
-                                                   op_load_frm_career_longloads))
+                                        await LoadRunthroughallappropriatepropertychangersAsync().ConfigureAwait(false);
+
+                                        async Task LoadTabPowerUcRealLoadAsync()
                                         {
-                                            await tabPowerUc.RealLoad(GenericToken, GenericToken).ConfigureAwait(false);
+                                            using (Timekeeper.StartSyncron(
+                                                       "load_frm_career_tabPowerUc.RealLoad()",
+                                                       op_load_frm_career_longloads))
+                                            {
+                                                await tabPowerUc.RealLoad(GenericToken, GenericToken).ConfigureAwait(false);
+                                            }
                                         }
 
-                                        using (Timekeeper.StartSyncron(
-                                                   "load_frm_career_tabSkillsUc.RealLoad()",
-                                                   op_load_frm_career_longloads))
+                                        await LoadTabPowerUcRealLoadAsync().ConfigureAwait(false);
+
+                                        async Task LoadTabSkillsUcRealLoadAsync()
                                         {
-                                            await tabSkillsUc.RealLoad(GenericToken, GenericToken)
+                                            using (Timekeeper.StartSyncron(
+                                                       "load_frm_career_tabSkillsUc.RealLoad()",
+                                                       op_load_frm_career_longloads))
+                                            {
+                                                await tabSkillsUc.RealLoad(GenericToken, GenericToken)
+                                                    .ConfigureAwait(false);
+                                            }
+                                        }
+
+                                        await LoadTabSkillsUcRealLoadAsync().ConfigureAwait(false);
+                                    }
+
+                                    async Task LoadRefreshAsync()
+                                    {
+                                        using (Timekeeper.StartSyncron(
+                                                   "load_frm_career_refresh", op_load_frm_career))
+                                        {
+                                            if (!await CharacterObjectSettings.GetEnableEnemyTrackingAsync(GenericToken).ConfigureAwait(false))
+                                            {
+                                                await cmdAddEnemy
+                                                    .DoThreadSafeAsync(x => x.Visible = false, GenericToken)
+                                                    .ConfigureAwait(false);
+                                            }
+                                            await RefreshQualities(treQualities, cmsQuality, _fntNormal, _fntStrikeout,
+                                                token: GenericToken).ConfigureAwait(false);
+                                            await RefreshSpirits(treSpirits, treSprites, cmsSpirit, cmsSprite, token: GenericToken)
+                                                .ConfigureAwait(false);
+                                            await RefreshSpells(treSpells, treMetamagic, cmsSpell, cmsInitiationNotes,
+                                                token: GenericToken).ConfigureAwait(false);
+                                            await RefreshSustainedSpells(flpSustainedSpells, flpSustainedComplexForms,
+                                                    flpSustainedCritterPowers, chkPsycheActiveMagician,
+                                                    chkPsycheActiveTechnomancer, token: GenericToken)
+                                                .ConfigureAwait(false);
+                                            await RefreshComplexForms(treComplexForms, treMetamagic, cmsComplexForm,
+                                                    cmsInitiationNotes, token: GenericToken)
+                                                .ConfigureAwait(false);
+                                            await RefreshPowerCollectionListChanged(
+                                                    treMetamagic, cmsMetamagic, cmsInitiationNotes, token: GenericToken)
+                                                .ConfigureAwait(false);
+                                            await RefreshInitiationGrades(treMetamagic, cmsMetamagic, cmsInitiationNotes,
+                                                token: GenericToken).ConfigureAwait(false);
+                                            await RefreshAIPrograms(treAIPrograms, cmsAdvancedProgram, token: GenericToken)
+                                                .ConfigureAwait(false);
+                                            await RefreshCritterPowers(treCritterPowers, cmsCritterPowers,
+                                                    token: GenericToken)
+                                                .ConfigureAwait(false);
+                                            bool blnTemp = await CharacterObject.CritterPowers
+                                                .AnyAsync(x => x.Name == "Inhabitation"
+                                                               || x.Name == "Possession", GenericToken)
+                                                .ConfigureAwait(false);
+                                            await mnuCreateMenu.DoThreadSafeAsync(
+                                                    () => mnuSpecialPossess.Visible = blnTemp, GenericToken)
+                                                .ConfigureAwait(false);
+                                            await RefreshMartialArts(treMartialArts, cmsMartialArts, cmsTechnique,
+                                                token: GenericToken).ConfigureAwait(false);
+                                            await RefreshLifestyles(treLifestyles, cmsLifestyleNotes, cmsAdvancedLifestyle,
+                                                token: GenericToken).ConfigureAwait(false);
+                                            await RefreshCustomImprovements(treImprovements, lmtControl.LimitTreeView,
+                                                cmsImprovementLocation,
+                                                cmsImprovement, lmtControl.LimitContextMenuStrip,
+                                                token: GenericToken).ConfigureAwait(false);
+                                            await RefreshCalendar(lstCalendar, token: GenericToken).ConfigureAwait(false);
+                                            await RefreshContacts(treContacts, cmsContact, token: GenericToken)
+                                                .ConfigureAwait(false);
+
+                                            await RefreshArmor(treArmor, cmsArmorLocation, cmsArmor, cmsArmorMod,
+                                                cmsArmorGear,
+                                                token: GenericToken).ConfigureAwait(false);
+                                            await RefreshGears(treGear, cmsGearLocation, cmsGear, null,
+                                                await chkCommlinks.DoThreadSafeFuncAsync(
+                                                    x => x.Checked, GenericToken).ConfigureAwait(false),
+                                                await chkHideLoadedAmmo.DoThreadSafeFuncAsync(
+                                                    x => x.Checked, GenericToken).ConfigureAwait(false),
+                                                token: GenericToken).ConfigureAwait(false);
+                                            await RefreshFociFromGear(treFoci, null, token: GenericToken)
+                                                .ConfigureAwait(false);
+                                            await RefreshCyberware(treCyberware, cmsCyberware, cmsCyberwareGear,
+                                                token: GenericToken).ConfigureAwait(false);
+                                            await RefreshWeapons(treWeapons, cmsWeaponLocation, cmsWeapon,
+                                                    cmsWeaponAccessory,
+                                                    cmsWeaponAccessoryGear, token: GenericToken)
+                                                .ConfigureAwait(false);
+                                            await RefreshVehicles(treVehicles, cmsVehicleLocation, cmsVehicle,
+                                                cmsVehicleWeapon,
+                                                cmsVehicleWeaponAccessory, cmsVehicleWeaponAccessoryGear,
+                                                cmsVehicleGear,
+                                                cmsWeaponMount,
+                                                cmsVehicleCyberware, cmsVehicleCyberwareGear,
+                                                token: GenericToken).ConfigureAwait(false);
+                                            await RefreshDrugs(treCustomDrugs, token: GenericToken).ConfigureAwait(false);
+
+                                            await DoExpenseEntriesCollectionChanged(null, GenericToken)
                                                 .ConfigureAwait(false);
                                         }
                                     }
 
-                                    using (Timekeeper.StartSyncron(
-                                               "load_frm_career_refresh", op_load_frm_career))
+                                    await LoadRefreshAsync().ConfigureAwait(false);
+
+                                    async Task LoadSortAndCallbacksAsync()
                                     {
-                                        if (!await CharacterObjectSettings.GetEnableEnemyTrackingAsync(GenericToken).ConfigureAwait(false))
+                                        using (Timekeeper.StartSyncron("load_frm_career_sortAndCallbacks",
+                                                   op_load_frm_career))
                                         {
-                                            await cmdAddEnemy
-                                                .DoThreadSafeAsync(x => x.Visible = false, GenericToken)
+                                            await treWeapons.DoThreadSafeAsync(x => x.SortCustomOrder(), GenericToken)
                                                 .ConfigureAwait(false);
+                                            await treArmor.DoThreadSafeAsync(x => x.SortCustomOrder(), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await treGear.DoThreadSafeAsync(x => x.SortCustomOrder(), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await treLifestyles.DoThreadSafeAsync(x => x.SortCustomOrder(), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await treCustomDrugs.DoThreadSafeAsync(x => x.SortCustomOrder(), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await treCyberware.DoThreadSafeAsync(x => x.SortCustomOrder(true), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await treVehicles.DoThreadSafeAsync(x => x.SortCustomOrder(), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await treCritterPowers.DoThreadSafeAsync(x => x.SortCustomOrder(), GenericToken)
+                                                .ConfigureAwait(false);
+                                            await treImprovements
+                                                .DoThreadSafeAsync(x => x.SortCustomOrder(true), GenericToken)
+                                                .ConfigureAwait(false);
+
+                                            // Set up events linked to character changes
+                                            GlobalSettings.ClipboardChangedAsync += DoRefreshPasteStatus;
+                                            CharacterObject.MultiplePropertiesChangedAsync += OnCharacterPropertyChanged;
+                                            CharacterObject.SettingsMultiplePropertiesChangedAsync += OnCharacterSettingsPropertyChanged;
+                                            CharacterObject.AttributeSection.PropertyChangedAsync += MakeDirtyWithCharacterUpdate;
+                                            CharacterObject.Spells.CollectionChangedAsync += SpellCollectionChanged;
+                                            CharacterObject.ComplexForms.CollectionChangedAsync +=
+                                                ComplexFormCollectionChanged;
+                                            CharacterObject.Arts.CollectionChangedAsync += ArtCollectionChanged;
+                                            CharacterObject.Enhancements.CollectionChangedAsync +=
+                                                EnhancementCollectionChanged;
+                                            CharacterObject.Metamagics.CollectionChangedAsync += MetamagicCollectionChanged;
+                                            CharacterObject.InitiationGrades.CollectionChangedAsync
+                                                += InitiationGradeCollectionChanged;
+                                            CharacterObject.Powers.ListChangedAsync += PowersListChanged;
+                                            CharacterObject.Powers.BeforeRemoveAsync += PowersBeforeRemove;
+                                            CharacterObject.AIPrograms.CollectionChangedAsync += AIProgramCollectionChanged;
+                                            CharacterObject.CritterPowers.CollectionChangedAsync +=
+                                                CritterPowerCollectionChanged;
+                                            CharacterObject.Qualities.CollectionChangedAsync += QualityCollectionChanged;
+                                            CharacterObject.MartialArts.BeforeClearCollectionChangedAsync +=
+                                                MartialArtBeforeClearCollectionChanged;
+                                            CharacterObject.MartialArts.CollectionChangedAsync +=
+                                                MartialArtCollectionChanged;
+                                            CharacterObject.Lifestyles.CollectionChangedAsync +=
+                                                LifestylesCollectionChanged;
+                                            CharacterObject.Contacts.BeforeClearCollectionChangedAsync +=
+                                                ContactBeforeClearCollectionChanged;
+                                            CharacterObject.Contacts.CollectionChangedAsync += ContactCollectionChanged;
+                                            CharacterObject.Spirits.BeforeClearCollectionChangedAsync +=
+                                                SpiritBeforeClearCollectionChanged;
+                                            CharacterObject.Spirits.CollectionChangedAsync += SpiritCollectionChanged;
+                                            CharacterObject.Armor.BeforeClearCollectionChangedAsync +=
+                                                ArmorBeforeClearCollectionChanged;
+                                            CharacterObject.Armor.CollectionChangedAsync += ArmorCollectionChanged;
+                                            CharacterObject.ArmorLocations.CollectionChangedAsync +=
+                                                ArmorLocationCollectionChanged;
+                                            CharacterObject.Weapons.BeforeClearCollectionChangedAsync +=
+                                                WeaponBeforeClearCollectionChanged;
+                                            CharacterObject.Weapons.CollectionChangedAsync += WeaponCollectionChanged;
+                                            CharacterObject.WeaponLocations.CollectionChangedAsync
+                                                += WeaponLocationCollectionChanged;
+                                            CharacterObject.Gear.BeforeClearCollectionChangedAsync +=
+                                                GearBeforeClearCollectionChanged;
+                                            CharacterObject.Gear.CollectionChangedAsync += GearCollectionChanged;
+                                            CharacterObject.GearLocations.CollectionChangedAsync +=
+                                                GearLocationCollectionChanged;
+                                            CharacterObject.Drugs.CollectionChangedAsync += DrugCollectionChanged;
+                                            CharacterObject.Cyberware.BeforeClearCollectionChangedAsync +=
+                                                CyberwareBeforeClearCollectionChanged;
+                                            CharacterObject.Cyberware.CollectionChangedAsync += CyberwareCollectionChanged;
+                                            CharacterObject.Vehicles.BeforeClearCollectionChangedAsync +=
+                                                VehicleBeforeClearCollectionChanged;
+                                            CharacterObject.Vehicles.CollectionChangedAsync += VehicleCollectionChanged;
+                                            CharacterObject.VehicleLocations.CollectionChangedAsync
+                                                += VehicleLocationCollectionChanged;
+                                            CharacterObject.Spirits.CollectionChangedAsync += SpiritCollectionChanged;
+                                            (await CharacterObject.GetImprovementsAsync(GenericToken).ConfigureAwait(false)).CollectionChangedAsync +=
+                                                ImprovementCollectionChanged;
+                                            (await CharacterObject.GetImprovementGroupsAsync(GenericToken).ConfigureAwait(false)).CollectionChangedAsync
+                                                += ImprovementGroupCollectionChanged;
+                                            (await CharacterObject.GetCalendarAsync(GenericToken).ConfigureAwait(false)).ListChangedAsync += CalendarWeekListChanged;
+                                            CharacterObject.Drugs.CollectionChangedAsync += DrugCollectionChanged;
+                                            CharacterObject.SustainedCollection.BeforeClearCollectionChangedAsync +=
+                                                SustainedSpellBeforeClearCollectionChanged;
+                                            CharacterObject.SustainedCollection.CollectionChangedAsync
+                                                += SustainedSpellCollectionChanged;
+                                            CharacterObject.ExpenseEntries.CollectionChangedAsync +=
+                                                ExpenseEntriesCollectionChanged;
+
+                                            SetupCommonCollectionDatabindings(true);
                                         }
-                                        await RefreshQualities(treQualities, cmsQuality, _fntNormal, _fntStrikeout,
-                                            token: GenericToken).ConfigureAwait(false);
-                                        await RefreshSpirits(treSpirits, treSprites, cmsSpirit, cmsSprite, token: GenericToken)
-                                            .ConfigureAwait(false);
-                                        await RefreshSpells(treSpells, treMetamagic, cmsSpell, cmsInitiationNotes,
-                                            token: GenericToken).ConfigureAwait(false);
-                                        await RefreshSustainedSpells(flpSustainedSpells, flpSustainedComplexForms,
-                                                flpSustainedCritterPowers, chkPsycheActiveMagician,
-                                                chkPsycheActiveTechnomancer, token: GenericToken)
-                                            .ConfigureAwait(false);
-                                        await RefreshComplexForms(treComplexForms, treMetamagic, cmsComplexForm,
-                                                cmsInitiationNotes, token: GenericToken)
-                                            .ConfigureAwait(false);
-                                        await RefreshPowerCollectionListChanged(
-                                                treMetamagic, cmsMetamagic, cmsInitiationNotes, token: GenericToken)
-                                            .ConfigureAwait(false);
-                                        await RefreshInitiationGrades(treMetamagic, cmsMetamagic, cmsInitiationNotes,
-                                            token: GenericToken).ConfigureAwait(false);
-                                        await RefreshAIPrograms(treAIPrograms, cmsAdvancedProgram, token: GenericToken)
-                                            .ConfigureAwait(false);
-                                        await RefreshCritterPowers(treCritterPowers, cmsCritterPowers,
-                                                token: GenericToken)
-                                            .ConfigureAwait(false);
-                                        bool blnTemp = await CharacterObject.CritterPowers
-                                            .AnyAsync(x => x.Name == "Inhabitation"
-                                                           || x.Name == "Possession", GenericToken)
-                                            .ConfigureAwait(false);
-                                        await mnuCreateMenu.DoThreadSafeAsync(
-                                                () => mnuSpecialPossess.Visible = blnTemp, GenericToken)
-                                            .ConfigureAwait(false);
-                                        await RefreshMartialArts(treMartialArts, cmsMartialArts, cmsTechnique,
-                                            token: GenericToken).ConfigureAwait(false);
-                                        await RefreshLifestyles(treLifestyles, cmsLifestyleNotes, cmsAdvancedLifestyle,
-                                            token: GenericToken).ConfigureAwait(false);
-                                        await RefreshCustomImprovements(treImprovements, lmtControl.LimitTreeView,
-                                            cmsImprovementLocation,
-                                            cmsImprovement, lmtControl.LimitContextMenuStrip,
-                                            token: GenericToken).ConfigureAwait(false);
-                                        await RefreshCalendar(lstCalendar, token: GenericToken).ConfigureAwait(false);
-                                        await RefreshContacts(treContacts, cmsContact, token: GenericToken)
-                                            .ConfigureAwait(false);
-
-                                        await RefreshArmor(treArmor, cmsArmorLocation, cmsArmor, cmsArmorMod,
-                                            cmsArmorGear,
-                                            token: GenericToken).ConfigureAwait(false);
-                                        await RefreshGears(treGear, cmsGearLocation, cmsGear, null,
-                                            await chkCommlinks.DoThreadSafeFuncAsync(
-                                                x => x.Checked, GenericToken).ConfigureAwait(false),
-                                            await chkHideLoadedAmmo.DoThreadSafeFuncAsync(
-                                                x => x.Checked, GenericToken).ConfigureAwait(false),
-                                            token: GenericToken).ConfigureAwait(false);
-                                        await RefreshFociFromGear(treFoci, null, token: GenericToken)
-                                            .ConfigureAwait(false);
-                                        await RefreshCyberware(treCyberware, cmsCyberware, cmsCyberwareGear,
-                                            token: GenericToken).ConfigureAwait(false);
-                                        await RefreshWeapons(treWeapons, cmsWeaponLocation, cmsWeapon,
-                                                cmsWeaponAccessory,
-                                                cmsWeaponAccessoryGear, token: GenericToken)
-                                            .ConfigureAwait(false);
-                                        await RefreshVehicles(treVehicles, cmsVehicleLocation, cmsVehicle,
-                                            cmsVehicleWeapon,
-                                            cmsVehicleWeaponAccessory, cmsVehicleWeaponAccessoryGear,
-                                            cmsVehicleGear,
-                                            cmsWeaponMount,
-                                            cmsVehicleCyberware, cmsVehicleCyberwareGear,
-                                            token: GenericToken).ConfigureAwait(false);
-                                        await RefreshDrugs(treCustomDrugs, token: GenericToken).ConfigureAwait(false);
-
-                                        await DoExpenseEntriesCollectionChanged(null, GenericToken)
-                                            .ConfigureAwait(false);
                                     }
 
-                                    using (Timekeeper.StartSyncron("load_frm_career_sortAndCallbacks",
-                                               op_load_frm_career))
-                                    {
-                                        await treWeapons.DoThreadSafeAsync(x => x.SortCustomOrder(), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await treArmor.DoThreadSafeAsync(x => x.SortCustomOrder(), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await treGear.DoThreadSafeAsync(x => x.SortCustomOrder(), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await treLifestyles.DoThreadSafeAsync(x => x.SortCustomOrder(), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await treCustomDrugs.DoThreadSafeAsync(x => x.SortCustomOrder(), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await treCyberware.DoThreadSafeAsync(x => x.SortCustomOrder(true), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await treVehicles.DoThreadSafeAsync(x => x.SortCustomOrder(), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await treCritterPowers.DoThreadSafeAsync(x => x.SortCustomOrder(), GenericToken)
-                                            .ConfigureAwait(false);
-                                        await treImprovements
-                                            .DoThreadSafeAsync(x => x.SortCustomOrder(true), GenericToken)
-                                            .ConfigureAwait(false);
-
-                                        // Set up events linked to character changes
-                                        GlobalSettings.ClipboardChangedAsync += DoRefreshPasteStatus;
-                                        CharacterObject.MultiplePropertiesChangedAsync += OnCharacterPropertyChanged;
-                                        CharacterObject.SettingsMultiplePropertiesChangedAsync += OnCharacterSettingsPropertyChanged;
-                                        CharacterObject.AttributeSection.PropertyChangedAsync += MakeDirtyWithCharacterUpdate;
-                                        CharacterObject.Spells.CollectionChangedAsync += SpellCollectionChanged;
-                                        CharacterObject.ComplexForms.CollectionChangedAsync +=
-                                            ComplexFormCollectionChanged;
-                                        CharacterObject.Arts.CollectionChangedAsync += ArtCollectionChanged;
-                                        CharacterObject.Enhancements.CollectionChangedAsync +=
-                                            EnhancementCollectionChanged;
-                                        CharacterObject.Metamagics.CollectionChangedAsync += MetamagicCollectionChanged;
-                                        CharacterObject.InitiationGrades.CollectionChangedAsync
-                                            += InitiationGradeCollectionChanged;
-                                        CharacterObject.Powers.ListChangedAsync += PowersListChanged;
-                                        CharacterObject.Powers.BeforeRemoveAsync += PowersBeforeRemove;
-                                        CharacterObject.AIPrograms.CollectionChangedAsync += AIProgramCollectionChanged;
-                                        CharacterObject.CritterPowers.CollectionChangedAsync +=
-                                            CritterPowerCollectionChanged;
-                                        CharacterObject.Qualities.CollectionChangedAsync += QualityCollectionChanged;
-                                        CharacterObject.MartialArts.BeforeClearCollectionChangedAsync +=
-                                            MartialArtBeforeClearCollectionChanged;
-                                        CharacterObject.MartialArts.CollectionChangedAsync +=
-                                            MartialArtCollectionChanged;
-                                        CharacterObject.Lifestyles.CollectionChangedAsync +=
-                                            LifestylesCollectionChanged;
-                                        CharacterObject.Contacts.BeforeClearCollectionChangedAsync +=
-                                            ContactBeforeClearCollectionChanged;
-                                        CharacterObject.Contacts.CollectionChangedAsync += ContactCollectionChanged;
-                                        CharacterObject.Spirits.BeforeClearCollectionChangedAsync +=
-                                            SpiritBeforeClearCollectionChanged;
-                                        CharacterObject.Spirits.CollectionChangedAsync += SpiritCollectionChanged;
-                                        CharacterObject.Armor.BeforeClearCollectionChangedAsync +=
-                                            ArmorBeforeClearCollectionChanged;
-                                        CharacterObject.Armor.CollectionChangedAsync += ArmorCollectionChanged;
-                                        CharacterObject.ArmorLocations.CollectionChangedAsync +=
-                                            ArmorLocationCollectionChanged;
-                                        CharacterObject.Weapons.BeforeClearCollectionChangedAsync +=
-                                            WeaponBeforeClearCollectionChanged;
-                                        CharacterObject.Weapons.CollectionChangedAsync += WeaponCollectionChanged;
-                                        CharacterObject.WeaponLocations.CollectionChangedAsync
-                                            += WeaponLocationCollectionChanged;
-                                        CharacterObject.Gear.BeforeClearCollectionChangedAsync +=
-                                            GearBeforeClearCollectionChanged;
-                                        CharacterObject.Gear.CollectionChangedAsync += GearCollectionChanged;
-                                        CharacterObject.GearLocations.CollectionChangedAsync +=
-                                            GearLocationCollectionChanged;
-                                        CharacterObject.Drugs.CollectionChangedAsync += DrugCollectionChanged;
-                                        CharacterObject.Cyberware.BeforeClearCollectionChangedAsync +=
-                                            CyberwareBeforeClearCollectionChanged;
-                                        CharacterObject.Cyberware.CollectionChangedAsync += CyberwareCollectionChanged;
-                                        CharacterObject.Vehicles.BeforeClearCollectionChangedAsync +=
-                                            VehicleBeforeClearCollectionChanged;
-                                        CharacterObject.Vehicles.CollectionChangedAsync += VehicleCollectionChanged;
-                                        CharacterObject.VehicleLocations.CollectionChangedAsync
-                                            += VehicleLocationCollectionChanged;
-                                        CharacterObject.Spirits.CollectionChangedAsync += SpiritCollectionChanged;
-                                        (await CharacterObject.GetImprovementsAsync(GenericToken).ConfigureAwait(false)).CollectionChangedAsync +=
-                                            ImprovementCollectionChanged;
-                                        (await CharacterObject.GetImprovementGroupsAsync(GenericToken).ConfigureAwait(false)).CollectionChangedAsync
-                                            += ImprovementGroupCollectionChanged;
-                                        (await CharacterObject.GetCalendarAsync(GenericToken).ConfigureAwait(false)).ListChangedAsync += CalendarWeekListChanged;
-                                        CharacterObject.Drugs.CollectionChangedAsync += DrugCollectionChanged;
-                                        CharacterObject.SustainedCollection.BeforeClearCollectionChangedAsync +=
-                                            SustainedSpellBeforeClearCollectionChanged;
-                                        CharacterObject.SustainedCollection.CollectionChangedAsync
-                                            += SustainedSpellCollectionChanged;
-                                        CharacterObject.ExpenseEntries.CollectionChangedAsync +=
-                                            ExpenseEntriesCollectionChanged;
-
-                                        SetupCommonCollectionDatabindings(true);
-                                    }
+                                    await LoadSortAndCallbacksAsync().ConfigureAwait(false);
 
                                     if (Utils.IsUnitTestForUI)
                                     {
