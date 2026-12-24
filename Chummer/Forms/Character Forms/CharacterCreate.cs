@@ -430,6 +430,8 @@ namespace Chummer
                                    CharacterObject != null ? await CharacterObject.GetFileNameAsync(GenericToken).ConfigureAwait(false) : string.Empty))
                         {
                             await this.DoThreadSafeAsync(x => x.SuspendLayout(), GenericToken).ConfigureAwait(false);
+                            // The window is already visible at this point, so pause drawing until it is complete. Otherwise Windows recalculates and redraws it after every single change.
+                            await splitMain.DoThreadSafeAsync(x => NativeMethods.SendMessage(x.Handle, 0x000B /* WM_SETREDRAW */, 0, IntPtr.Zero), GenericToken).ConfigureAwait(false);
                             try
                             {
                                 try
@@ -1947,8 +1949,23 @@ namespace Chummer
                             }
                             finally
                             {
-                                await this.DoThreadSafeAsync(x => x.ResumeLayout(true), GenericToken)
-                                    .ConfigureAwait(false);
+                                try
+                                {
+                                    await this.DoThreadSafeAsync(x => x.ResumeLayout(true), GenericToken)
+                                        .ConfigureAwait(false);
+                                }
+                                finally
+                                {
+                                    // ReSharper disable once MethodSupportsCancellation
+                                    await splitMain.DoThreadSafeAsync(x =>
+                                    {
+                                        if (!x.IsHandleCreated)
+                                            return;
+                                        NativeMethods.SendMessage(x.Handle, 0x000B /* WM_SETREDRAW */, 1, IntPtr.Zero);
+                                        // RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_FRAME
+                                        NativeMethods.RedrawWindow(x.Handle, IntPtr.Zero, IntPtr.Zero, 0x0001 | 0x0004 | 0x0080 | 0x0400);
+                                    }, CancellationToken.None).ConfigureAwait(false);
+                                }
                             }
                         }
 

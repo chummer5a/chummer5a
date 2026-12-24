@@ -199,6 +199,49 @@ namespace Chummer.Controls.Shared
             }
         }
 
+        private int _intDrawingPausedCount;
+        private bool _blnDrawWholeList;
+
+        /// <summary>
+        /// Windows recalculates and redraws the visible list after every single window that is added to it, so pause that while rows are being added.
+        /// Must be called on the UI thread.
+        /// </summary>
+        private void PauseDrawing()
+        {
+            if (++_intDrawingPausedCount == 1 && pnlDisplay.IsHandleCreated)
+                NativeMethods.SendMessage(pnlDisplay.Handle, 0x000B /* WM_SETREDRAW */, 0, IntPtr.Zero);
+        }
+
+        /// <summary>
+        /// Counterpart to PauseDrawing(). Must be called on the UI thread.
+        /// </summary>
+        /// <param name="lstNewRows">Rows that were added in the meantime. If null, the whole list is drawn again.</param>
+        private void ResumeDrawing(List<Control> lstNewRows)
+        {
+            if (--_intDrawingPausedCount != 0)
+            {
+                // Rows are still being added elsewhere, so whoever finishes last has to draw the rows that were added here, too
+                _blnDrawWholeList = true;
+                return;
+            }
+            bool blnDrawWholeList = _blnDrawWholeList || lstNewRows == null;
+            _blnDrawWholeList = false;
+            if (!pnlDisplay.IsHandleCreated)
+                return;
+            NativeMethods.SendMessage(pnlDisplay.Handle, 0x000B /* WM_SETREDRAW */, 1, IntPtr.Zero);
+            const uint uintFlags = 0x0001 | 0x0004 | 0x0080 | 0x0400; // RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_FRAME
+            if (blnDrawWholeList)
+                NativeMethods.RedrawWindow(pnlDisplay.Handle, IntPtr.Zero, IntPtr.Zero, uintFlags);
+            else
+            {
+                foreach (Control objRow in lstNewRows)
+                {
+                    if (objRow.IsHandleCreated)
+                        NativeMethods.RedrawWindow(objRow.Handle, IntPtr.Zero, IntPtr.Zero, uintFlags);
+                }
+            }
+        }
+
         private void LoadRange(int min, int max, CancellationToken token = default)
         {
             token.ThrowIfCancellationRequested();
@@ -208,6 +251,8 @@ namespace Chummer.Controls.Shared
                 return;
             if (Interlocked.Increment(ref _intSuspendLayoutCount) == 1)
                 pnlDisplay.DoThreadSafe(x => x.SuspendLayout(), token);
+            List<Control> lstNewRows = new List<Control>(Math.Max(0, max - min));
+            pnlDisplay.DoThreadSafe(PauseDrawing);
             try
             {
                 for (int i = min; i < max; ++i)
@@ -221,14 +266,23 @@ namespace Chummer.Controls.Shared
                     {
                         x.Location = new Point(0, intLocal * ListItemControlHeight);
                         x.Visible = true;
+                        lstNewRows.Add(x);
                     }, token);
                     _ablnRendered[i] = true;
                 }
             }
             finally
             {
-                if (Interlocked.Decrement(ref _intSuspendLayoutCount) == 0)
-                    pnlDisplay.DoThreadSafe(x => x.ResumeLayout(), token);
+                try
+                {
+                    if (Interlocked.Decrement(ref _intSuspendLayoutCount) == 0)
+                        pnlDisplay.DoThreadSafe(x => x.ResumeLayout(), token);
+                }
+                finally
+                {
+                    // Must also happen if the token was cancelled in the meantime, otherwise the list would stay blank
+                    pnlDisplay.DoThreadSafe(() => ResumeDrawing(lstNewRows));
+                }
             }
         }
 
@@ -241,6 +295,7 @@ namespace Chummer.Controls.Shared
                 return;
             if (Interlocked.Increment(ref _intSuspendLayoutCount) == 1)
                 await pnlDisplay.DoThreadSafeAsync(x => x.SuspendLayout(), token: token).ConfigureAwait(false);
+            await pnlDisplay.DoThreadSafeAsync(PauseDrawing, CancellationToken.None).ConfigureAwait(false);
             try
             {
                 for (int i = min; i < max; ++i)
@@ -260,8 +315,17 @@ namespace Chummer.Controls.Shared
             }
             finally
             {
-                if (Interlocked.Decrement(ref _intSuspendLayoutCount) == 0)
-                    await pnlDisplay.DoThreadSafeAsync(x => x.ResumeLayout(), token: token).ConfigureAwait(false);
+                try
+                {
+                    if (Interlocked.Decrement(ref _intSuspendLayoutCount) == 0)
+                        await pnlDisplay.DoThreadSafeAsync(x => x.ResumeLayout(), token: token).ConfigureAwait(false);
+                }
+                finally
+                {
+                    // Must also happen if the token was cancelled in the meantime, otherwise the list would stay blank.
+                    // The user may have scrolled while rows were being added, so draw everything again.
+                    await pnlDisplay.DoThreadSafeAsync(() => ResumeDrawing(null), CancellationToken.None).ConfigureAwait(false);
+                }
             }
         }
 
