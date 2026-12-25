@@ -53,6 +53,7 @@ Application:
 - Fixed an issue where deleting or removing the last entry in either the Favorite Characters or Recent Characters categories in the character roster would fail to properly remove them.
 - The life modules selection screen's search functionality now works the same way as the search functionality in other selection screens instead of treating the contents of the search field as a regular expression.
 - Updated the Fancy Blocks character sheet to include Condition Monitors for equipment.
+- Fixed spirits no longer being fettered after saving and reopening a character. Closes #5268.
 
 Critters:
 - Added 58 Parazoologie 2075 (PZG) critters, including alternate forms and book-specific profiles.
