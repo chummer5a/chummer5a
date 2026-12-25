@@ -209,7 +209,7 @@ namespace Chummer.Controls.Shared
         private void PauseDrawing()
         {
             if (++_intDrawingPausedCount == 1 && pnlDisplay.IsHandleCreated)
-                NativeMethods.SendMessage(pnlDisplay.Handle, 0x000B /* WM_SETREDRAW */, 0, IntPtr.Zero);
+                pnlDisplay.SetDrawingEnabled(false);
         }
 
         /// <summary>
@@ -228,17 +228,44 @@ namespace Chummer.Controls.Shared
             _blnDrawWholeList = false;
             if (!pnlDisplay.IsHandleCreated)
                 return;
-            NativeMethods.SendMessage(pnlDisplay.Handle, 0x000B /* WM_SETREDRAW */, 1, IntPtr.Zero);
-            const uint uintFlags = 0x0001 | 0x0004 | 0x0080 | 0x0400; // RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_FRAME
+            pnlDisplay.SetDrawingEnabled(true);
             if (blnDrawWholeList)
-                NativeMethods.RedrawWindow(pnlDisplay.Handle, IntPtr.Zero, IntPtr.Zero, uintFlags);
+                pnlDisplay.DrawWithChildren();
             else
             {
                 foreach (Control objRow in lstNewRows)
                 {
                     if (objRow.IsHandleCreated)
-                        NativeMethods.RedrawWindow(objRow.Handle, IntPtr.Zero, IntPtr.Zero, uintFlags);
+                        objRow.DrawWithChildren();
                 }
+            }
+        }
+
+        /// <summary>
+        /// Rows that have already been shown stay on screen, so they have to move as soon as the order changes. Otherwise they end up on top of other rows,
+        /// because the rows far away from the visible part are only loaded again once the user scrolls there.
+        /// Must be called on the UI thread.
+        /// </summary>
+        private void MoveShownRows()
+        {
+            PauseDrawing();
+            try
+            {
+                for (int i = 0; i < _lstDisplayIndex.Count; ++i)
+                {
+                    if (_ablnRendered[i])
+                        continue;
+                    ControlWithMetaData item = _lstContentList[_lstDisplayIndex[i]];
+                    if (!item.HasBeenShown)
+                        continue;
+                    item.Control.Location = new Point(0, i * ListItemControlHeight);
+                    item.Control.Visible = true;
+                    _ablnRendered[i] = true;
+                }
+            }
+            finally
+            {
+                ResumeDrawing(null);
             }
         }
 
@@ -247,7 +274,7 @@ namespace Chummer.Controls.Shared
             token.ThrowIfCancellationRequested();
             min = Math.Max(0, min);
             max = Math.Min(_lstDisplayIndex.Count, max);
-            if (_ablnRendered.FirstMatching(false, min) > max)
+            if (_ablnRendered.FirstMatching(false, min, max) < 0)
                 return;
             if (Interlocked.Increment(ref _intSuspendLayoutCount) == 1)
                 pnlDisplay.DoThreadSafe(x => x.SuspendLayout(), token);
@@ -268,6 +295,7 @@ namespace Chummer.Controls.Shared
                         x.Visible = true;
                         lstNewRows.Add(x);
                     }, token);
+                    item.HasBeenShown = true;
                     _ablnRendered[i] = true;
                 }
             }
@@ -291,7 +319,7 @@ namespace Chummer.Controls.Shared
             token.ThrowIfCancellationRequested();
             min = Math.Max(0, min);
             max = Math.Min(_lstDisplayIndex.Count, max);
-            if (_ablnRendered.FirstMatching(false, min) > max)
+            if (_ablnRendered.FirstMatching(false, min, max) < 0)
                 return;
             if (Interlocked.Increment(ref _intSuspendLayoutCount) == 1)
                 await pnlDisplay.DoThreadSafeAsync(x => x.SuspendLayout(), token: token).ConfigureAwait(false);
@@ -310,6 +338,7 @@ namespace Chummer.Controls.Shared
                         x.Location = new Point(0, intLocal * ListItemControlHeight);
                         x.Visible = true;
                     }, token: token).ConfigureAwait(false);
+                    item.HasBeenShown = true;
                     _ablnRendered[i] = true;
                 }
             }
@@ -381,6 +410,8 @@ namespace Chummer.Controls.Shared
                 if (aintSharedOldDisplayIndexes != null)
                     ArrayPool<int>.Shared.Return(aintSharedOldDisplayIndexes);
             }
+
+            pnlDisplay.DoThreadSafe(MoveShownRows, token);
         }
 
         private async Task ComputeDisplayIndexAsync(CancellationToken token = default)
@@ -420,6 +451,8 @@ namespace Chummer.Controls.Shared
                     }
                 }
             }
+
+            await pnlDisplay.DoThreadSafeAsync(MoveShownRows, token).ConfigureAwait(false);
         }
 
         private void LoadScreenContent(CancellationToken token = default)
@@ -952,6 +985,8 @@ namespace Chummer.Controls.Shared
             public TType Item { get; }
 
             public Control Control => _control ?? CreateControl();
+
+            public bool HasBeenShown { get; set; }
 
             public Task<Control> GetControlAsync(CancellationToken token = default)
             {

@@ -3343,6 +3343,26 @@ namespace Chummer
         }
 
         /// <summary>
+        /// Turns redrawing of a control and everything in it off or back on. Does nothing under Mono, which does not have the Windows calls for this.
+        /// Must be called on the UI thread.
+        /// </summary>
+        public static void SetDrawingEnabled([NotNull] this Control objControl, bool blnEnabled)
+        {
+            if (!Program.IsMono)
+                NativeMethods.SendMessage(objControl.Handle, 0x000B /* WM_SETREDRAW */, blnEnabled ? 1 : 0, IntPtr.Zero);
+        }
+
+        /// <summary>
+        /// Redraws a control and everything in it, which is necessary after SetDrawingEnabled(true). Does nothing under Mono.
+        /// Must be called on the UI thread.
+        /// </summary>
+        public static void DrawWithChildren([NotNull] this Control objControl)
+        {
+            if (!Program.IsMono)
+                NativeMethods.RedrawWindow(objControl.Handle, IntPtr.Zero, IntPtr.Zero, 0x0001 | 0x0004 | 0x0080 | 0x0400); // RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_FRAME
+        }
+
+        /// <summary>
         /// Gets the DPI a control is displayed at without forcing the control to create its window just to find out.
         /// </summary>
         /// <param name="objControl">Control whose DPI should be read.</param>

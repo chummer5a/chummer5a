@@ -462,7 +462,7 @@ namespace Chummer
                         {
                             await this.DoThreadSafeAsync(x => x.SuspendLayout(), GenericToken).ConfigureAwait(false);
                             // The window is already visible at this point, so pause drawing until it is complete. Otherwise Windows recalculates and redraws it after every single change.
-                            await splitMain.DoThreadSafeAsync(x => NativeMethods.SendMessage(x.Handle, 0x000B /* WM_SETREDRAW */, 0, IntPtr.Zero), GenericToken).ConfigureAwait(false);
+                            await splitMain.DoThreadSafeAsync(x => x.SetDrawingEnabled(false), GenericToken).ConfigureAwait(false);
                             try
                             {
                                 try
@@ -2047,9 +2047,9 @@ namespace Chummer
                                     {
                                         if (!x.IsHandleCreated)
                                             return;
-                                        NativeMethods.SendMessage(x.Handle, 0x000B /* WM_SETREDRAW */, 1, IntPtr.Zero);
+                                        x.SetDrawingEnabled(true);
                                         // RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_FRAME
-                                        NativeMethods.RedrawWindow(x.Handle, IntPtr.Zero, IntPtr.Zero, 0x0001 | 0x0004 | 0x0080 | 0x0400);
+                                        x.DrawWithChildren();
                                     }, CancellationToken.None).ConfigureAwait(false);
                                 }
                             }
