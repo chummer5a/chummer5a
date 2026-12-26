@@ -97,7 +97,6 @@ namespace Chummer.Controls.Shared
                 _comparisonAsync = null;
                 Contents.ListChangedAsync += ContentsChanged;
                 ComputeDisplayIndex(token);
-                LoadScreenContent(token);
                 BindingListDisplay_SizeChanged(null, null);
             }
             finally
@@ -141,7 +140,6 @@ namespace Chummer.Controls.Shared
                 _comparisonAsync = null;
                 Contents.ListChangedAsync += ContentsChanged;
                 ComputeDisplayIndex(token);
-                LoadScreenContent(token);
                 BindingListDisplay_SizeChanged(null, null);
             }
             finally
@@ -151,8 +149,18 @@ namespace Chummer.Controls.Shared
             }
         }
 
+        protected override void WndProc(ref Message m)
+        {
+            // If the last input came from the keyboard, every new button asks the main window to show keyboard cues (focus rectangles, underlined letters),
+            // while every new label asks it to hide them. Each of these changes redraws every single window, so ignore the requests of rows that are just being added.
+            if (m.Msg == 0x0127 /* WM_CHANGEUISTATE */ && _intSuspendLayoutCount > 0)
+                return;
+            base.WndProc(ref m);
+        }
+
         private void BindingListDisplay_Load(object _, EventArgs e)
         {
+            LoadScreenContent();
             Application.Idle += ApplicationOnIdle;
             Disposed += (o, args) => Application.Idle -= ApplicationOnIdle;
         }
@@ -191,15 +199,87 @@ namespace Chummer.Controls.Shared
             }
         }
 
+        private int _intDrawingPausedCount;
+        private bool _blnDrawWholeList;
+
+        /// <summary>
+        /// Windows recalculates and redraws the visible list after every single window that is added to it, so pause that while rows are being added.
+        /// Must be called on the UI thread.
+        /// </summary>
+        private void PauseDrawing()
+        {
+            if (++_intDrawingPausedCount == 1 && pnlDisplay.IsHandleCreated)
+                pnlDisplay.SetDrawingEnabled(false);
+        }
+
+        /// <summary>
+        /// Counterpart to PauseDrawing(). Must be called on the UI thread.
+        /// </summary>
+        /// <param name="lstNewRows">Rows that were added in the meantime. If null, the whole list is drawn again.</param>
+        private void ResumeDrawing(List<Control> lstNewRows)
+        {
+            if (--_intDrawingPausedCount != 0)
+            {
+                // Rows are still being added elsewhere, so whoever finishes last has to draw the rows that were added here, too
+                _blnDrawWholeList = true;
+                return;
+            }
+            bool blnDrawWholeList = _blnDrawWholeList || lstNewRows == null;
+            _blnDrawWholeList = false;
+            if (!pnlDisplay.IsHandleCreated)
+                return;
+            pnlDisplay.SetDrawingEnabled(true);
+            if (blnDrawWholeList)
+                pnlDisplay.DrawWithChildren();
+            else
+            {
+                foreach (Control objRow in lstNewRows)
+                {
+                    if (objRow.IsHandleCreated)
+                        objRow.DrawWithChildren();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Rows that have already been shown stay on screen, so they have to move as soon as the order changes. Otherwise they end up on top of other rows,
+        /// because the rows far away from the visible part are only loaded again once the user scrolls there.
+        /// Must be called on the UI thread.
+        /// </summary>
+        private void MoveShownRows()
+        {
+            PauseDrawing();
+            try
+            {
+                for (int i = 0; i < _lstDisplayIndex.Count; ++i)
+                {
+                    if (_ablnRendered[i])
+                        continue;
+                    ControlWithMetaData item = _lstContentList[_lstDisplayIndex[i]];
+                    if (!item.HasBeenShown)
+                        continue;
+                    item.Control.Location = new Point(0, i * ListItemControlHeight);
+                    item.Control.Visible = true;
+                    _ablnRendered[i] = true;
+                }
+            }
+            finally
+            {
+                ResumeDrawing(null);
+            }
+        }
+
         private void LoadRange(int min, int max, CancellationToken token = default)
         {
             token.ThrowIfCancellationRequested();
             min = Math.Max(0, min);
             max = Math.Min(_lstDisplayIndex.Count, max);
-            if (_ablnRendered.FirstMatching(false, min) > max)
+            if (_ablnRendered.FirstMatching(false, min, max) < 0)
                 return;
             if (Interlocked.Increment(ref _intSuspendLayoutCount) == 1)
                 pnlDisplay.DoThreadSafe(x => x.SuspendLayout(), token);
+            List<Control> lstNewRows = new List<Control>(Math.Max(0, max - min));
+            pnlDisplay.DoThreadSafe(PauseDrawing);
             try
             {
                 for (int i = min; i < max; ++i)
@@ -213,14 +293,24 @@ namespace Chummer.Controls.Shared
                     {
                         x.Location = new Point(0, intLocal * ListItemControlHeight);
                         x.Visible = true;
+                        lstNewRows.Add(x);
                     }, token);
+                    item.HasBeenShown = true;
                     _ablnRendered[i] = true;
                 }
             }
             finally
             {
-                if (Interlocked.Decrement(ref _intSuspendLayoutCount) == 0)
-                    pnlDisplay.DoThreadSafe(x => x.ResumeLayout(), token);
+                try
+                {
+                    if (Interlocked.Decrement(ref _intSuspendLayoutCount) == 0)
+                        pnlDisplay.DoThreadSafe(x => x.ResumeLayout(), token);
+                }
+                finally
+                {
+                    // Must also happen if the token was cancelled in the meantime, otherwise the list would stay blank
+                    pnlDisplay.DoThreadSafe(() => ResumeDrawing(lstNewRows));
+                }
             }
         }
 
@@ -229,10 +319,11 @@ namespace Chummer.Controls.Shared
             token.ThrowIfCancellationRequested();
             min = Math.Max(0, min);
             max = Math.Min(_lstDisplayIndex.Count, max);
-            if (_ablnRendered.FirstMatching(false, min) > max)
+            if (_ablnRendered.FirstMatching(false, min, max) < 0)
                 return;
             if (Interlocked.Increment(ref _intSuspendLayoutCount) == 1)
                 await pnlDisplay.DoThreadSafeAsync(x => x.SuspendLayout(), token: token).ConfigureAwait(false);
+            await pnlDisplay.DoThreadSafeAsync(PauseDrawing, CancellationToken.None).ConfigureAwait(false);
             try
             {
                 for (int i = min; i < max; ++i)
@@ -247,13 +338,23 @@ namespace Chummer.Controls.Shared
                         x.Location = new Point(0, intLocal * ListItemControlHeight);
                         x.Visible = true;
                     }, token: token).ConfigureAwait(false);
+                    item.HasBeenShown = true;
                     _ablnRendered[i] = true;
                 }
             }
             finally
             {
-                if (Interlocked.Decrement(ref _intSuspendLayoutCount) == 0)
-                    await pnlDisplay.DoThreadSafeAsync(x => x.ResumeLayout(), token: token).ConfigureAwait(false);
+                try
+                {
+                    if (Interlocked.Decrement(ref _intSuspendLayoutCount) == 0)
+                        await pnlDisplay.DoThreadSafeAsync(x => x.ResumeLayout(), token: token).ConfigureAwait(false);
+                }
+                finally
+                {
+                    // Must also happen if the token was cancelled in the meantime, otherwise the list would stay blank.
+                    // The user may have scrolled while rows were being added, so draw everything again.
+                    await pnlDisplay.DoThreadSafeAsync(() => ResumeDrawing(null), CancellationToken.None).ConfigureAwait(false);
+                }
             }
         }
 
@@ -309,6 +410,8 @@ namespace Chummer.Controls.Shared
                 if (aintSharedOldDisplayIndexes != null)
                     ArrayPool<int>.Shared.Return(aintSharedOldDisplayIndexes);
             }
+
+            pnlDisplay.DoThreadSafe(MoveShownRows, token);
         }
 
         private async Task ComputeDisplayIndexAsync(CancellationToken token = default)
@@ -348,12 +451,15 @@ namespace Chummer.Controls.Shared
                     }
                 }
             }
+
+            await pnlDisplay.DoThreadSafeAsync(MoveShownRows, token).ConfigureAwait(false);
         }
 
         private void LoadScreenContent(CancellationToken token = default)
         {
             token.ThrowIfCancellationRequested();
-            if (_lstContentList.Count == 0 || ListItemControlHeight == 0)
+            // Showing rows before this list is on screen would create all of their windows on WinForms' hidden parking window
+            if (_lstContentList.Count == 0 || ListItemControlHeight == 0 || !Created)
                 return;
 
             int toload = _blnLoadVisibleOnly
@@ -368,7 +474,8 @@ namespace Chummer.Controls.Shared
         private async Task LoadScreenContentAsync(CancellationToken token = default)
         {
             token.ThrowIfCancellationRequested();
-            if (_lstContentList.Count == 0 || ListItemControlHeight == 0)
+            // Showing rows before this list is on screen would create all of their windows on WinForms' hidden parking window
+            if (_lstContentList.Count == 0 || ListItemControlHeight == 0 || !Created)
                 return;
 
             int toload = _blnLoadVisibleOnly
@@ -485,16 +592,24 @@ namespace Chummer.Controls.Shared
         {
             if (_blnAllRendered)
                 return;
-            int firstUnrendered = _ablnRendered.FirstMatching(false);
-            if (firstUnrendered == -1)
+            int intHeight = ListItemControlHeight;
+            if (intHeight == 0 || !Visible)
+                return;
+            // Only prepare rows up to one page above and below what is on screen, the rest follows when the user scrolls there
+            int intPage = Height / intHeight + 2;
+            int intTop = VerticalScroll.Value / intHeight;
+            int intLast = _blnLoadVisibleOnly ? Math.Min(_lstDisplayIndex.Count, intTop + 2 * intPage) : _lstDisplayIndex.Count;
+            int firstUnrendered = _ablnRendered.FirstMatching(false, _blnLoadVisibleOnly ? Math.Max(0, intTop - intPage) : 0);
+            if (firstUnrendered == -1 || firstUnrendered >= intLast)
             {
-                _blnAllRendered = true;
+                if (_ablnRendered.FirstMatching(false) == -1)
+                    _blnAllRendered = true;
                 return;
             }
 
             int end = _ablnRendered.FirstMatching(true, firstUnrendered);
-            if (end == -1)
-                end = _lstDisplayIndex.Count;
+            if (end == -1 || end > intLast)
+                end = intLast;
 
             end = Math.Min(end, firstUnrendered + _intOffScreenChunkSize);
             using (new FetchSafelyFromSafeObjectPool<Stopwatch>(Utils.StopwatchPool, out Stopwatch sw))
@@ -870,6 +985,8 @@ namespace Chummer.Controls.Shared
             public TType Item { get; }
 
             public Control Control => _control ?? CreateControl();
+
+            public bool HasBeenShown { get; set; }
 
             public Task<Control> GetControlAsync(CancellationToken token = default)
             {

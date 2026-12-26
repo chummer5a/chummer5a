@@ -231,7 +231,6 @@ namespace Chummer.UI.Skills
                         cboSpec = new ElasticComboBox
                         {
                             Anchor = AnchorStyles.Left | AnchorStyles.Right,
-                            AutoCompleteMode = AutoCompleteMode.Suggest,
                             FormattingEnabled = true,
                             Margin = new Padding(3, 0, 3, 0),
                             Name = "cboSpec",
@@ -1407,13 +1406,11 @@ namespace Chummer.UI.Skills
 
         private void AdjustForDpi()
         {
-            using (Graphics g = CreateGraphics())
-            {
-                pnlAttributes.MinimumSize = new Size((int)(40 * g.DpiX / 96.0f), 0);
-                if (lblCareerRating != null)
-                    lblCareerRating.MinimumSize = new Size((int)(25 * g.DpiX / 96.0f), 0);
-                lblModifiedRating.MinimumSize = new Size((int)(50 * g.DpiX / 96.0f), 0);
-            }
+            this.GetDpi(out float fltDpiX, out float fltDpiY);
+            pnlAttributes.MinimumSize = new Size((int)(40 * fltDpiX / 96.0f), 0);
+            if (lblCareerRating != null)
+                lblCareerRating.MinimumSize = new Size((int)(25 * fltDpiX / 96.0f), 0);
+            lblModifiedRating.MinimumSize = new Size((int)(50 * fltDpiX / 96.0f), 0);
         }
 
         /// <summary>

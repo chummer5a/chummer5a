@@ -118,36 +118,34 @@ namespace Chummer
                 return;
             try
             {
-                using (Graphics g = CreateGraphics())
+                this.GetDpi(out float fltDpiX, out float fltDpiY);
+                // Only care about adjusting margins for non-standard DPI
+                if (Math.Abs(fltDpiX - _fltMyDpiX) < float.Epsilon &&
+                    Math.Abs(fltDpiY - _fltMyDpiY) < float.Epsilon)
                 {
-                    // Only care about adjusting margins for non-standard DPI
-                    if (Math.Abs(g.DpiX - _fltMyDpiX) < float.Epsilon &&
-                        Math.Abs(g.DpiY - _fltMyDpiY) < float.Epsilon)
+                    if (_blnMarginsSaved)
                     {
-                        if (_blnMarginsSaved)
-                        {
-                            Interlocked.Increment(ref _intSkipOnMarginChanged);
-                            Margin = _objSavedMargins;
-                        }
-                        return;
+                        Interlocked.Increment(ref _intSkipOnMarginChanged);
+                        Margin = _objSavedMargins;
                     }
-                    float fltOldDpiX = _fltMyDpiX;
-                    float fltOldDpiY = _fltMyDpiY;
-                    _fltMyDpiX = g.DpiX;
-                    _fltMyDpiY = g.DpiY;
-                    // No non-zero margins, exit
-                    if (Margin.All == 0)
-                        return;
-                    Padding objNewMargins = new Padding(
-                        (Margin.Left * _fltMyDpiX / fltOldDpiX).StandardRound(),
-                        (Margin.Top * _fltMyDpiY / fltOldDpiY).StandardRound(),
-                        (Margin.Right * _fltMyDpiX / fltOldDpiX).StandardRound(),
-                        (Margin.Bottom * _fltMyDpiY / fltOldDpiY).StandardRound());
-                    if (objNewMargins.Equals(Margin))
-                        return;
-                    Interlocked.Increment(ref _intSkipOnMarginChanged);
-                    Margin = objNewMargins;
+                    return;
                 }
+                float fltOldDpiX = _fltMyDpiX;
+                float fltOldDpiY = _fltMyDpiY;
+                _fltMyDpiX = fltDpiX;
+                _fltMyDpiY = fltDpiY;
+                // No non-zero margins, exit
+                if (Margin.All == 0)
+                    return;
+                Padding objNewMargins = new Padding(
+                    (Margin.Left * _fltMyDpiX / fltOldDpiX).StandardRound(),
+                    (Margin.Top * _fltMyDpiY / fltOldDpiY).StandardRound(),
+                    (Margin.Right * _fltMyDpiX / fltOldDpiX).StandardRound(),
+                    (Margin.Bottom * _fltMyDpiY / fltOldDpiY).StandardRound());
+                if (objNewMargins.Equals(Margin))
+                    return;
+                Interlocked.Increment(ref _intSkipOnMarginChanged);
+                Margin = objNewMargins;
             }
             finally
             {
@@ -155,6 +153,28 @@ namespace Chummer
                 _blnMarginsSaved = true;
                 Interlocked.Decrement(ref _intSkipOnMarginChanged);
             }
+        }
+
+        private bool _blnPreferredSizeCached;
+        private Size _objCachedPreferredSize;
+
+        private (Font, int, BorderStyle, Padding, Size, Size, decimal, decimal, int, bool, bool) _objPreferredSizeKey;
+
+        /// <summary>
+        /// The base method measures the width of every digit each time it is called, and layout panels call it many times per layout pass.
+        /// The result only changes when one of the properties below does, so only re-measure when that happens.
+        /// </summary>
+        public override Size GetPreferredSize(Size proposedSize)
+        {
+            (Font, int, BorderStyle, Padding, Size, Size, decimal, decimal, int, bool, bool) objKey
+                = (Font, DeviceDpi, BorderStyle, Padding, MinimumSize, MaximumSize, base.Minimum, base.Maximum,
+                    DecimalPlaces, ThousandsSeparator, Hexadecimal);
+            if (_blnPreferredSizeCached && objKey.Equals(_objPreferredSizeKey))
+                return _objCachedPreferredSize;
+            _objCachedPreferredSize = base.GetPreferredSize(proposedSize);
+            _objPreferredSizeKey = objKey;
+            _blnPreferredSizeCached = true;
+            return _objCachedPreferredSize;
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -719,24 +739,22 @@ namespace Chummer
                 // change position if RTL
                 bool fixPos = RightToLeft == RightToLeft.Yes ^ UpDownAlign == LeftRightAlignment.Left;
 
-                using (Graphics g = CreateGraphics())
+                this.GetDpi(out float fltDpiX, out float fltDpiY);
+                int int2PxWidth = (int)(2 * fltDpiX / 96.0f);
+                if (_mouseOver)
                 {
-                    int int2PxWidth = (int)(2 * g.DpiX / 96.0f);
-                    if (_mouseOver)
+                    _textbox.Width = ClientSize.Width - _textbox.Left - _upDownButtons.Width - int2PxWidth;
+                    if (fixPos)
                     {
-                        _textbox.Width = ClientSize.Width - _textbox.Left - _upDownButtons.Width - int2PxWidth;
-                        if (fixPos)
-                        {
-                            int int16PxWidth = (int)(16 * g.DpiX / 96.0f);
-                            _textbox.Location = new Point(int16PxWidth, _textbox.Location.Y);
-                        }
+                        int int16PxWidth = (int)(16 * fltDpiX / 96.0f);
+                        _textbox.Location = new Point(int16PxWidth, _textbox.Location.Y);
                     }
-                    else
-                    {
-                        if (fixPos)
-                            _textbox.Location = new Point(int2PxWidth, _textbox.Location.Y);
-                        _textbox.Width = ClientSize.Width - _textbox.Left - int2PxWidth;
-                    }
+                }
+                else
+                {
+                    if (fixPos)
+                        _textbox.Location = new Point(int2PxWidth, _textbox.Location.Y);
+                    _textbox.Width = ClientSize.Width - _textbox.Left - int2PxWidth;
                 }
             }
         }
