@@ -320,24 +320,26 @@ namespace Chummer
                         // were made in an older version (i.e. an older assembly)
                         string strProfileOptimizationName
                             = "chummerprofile_" + Utils.CurrentChummerVersion.ToString() + ".profile";
+                        string strCharacterProfileOptimizationName
+                            = "chummerprofile_character_" + Utils.CurrentChummerVersion.ToString() + ".profile";
                         List<string> lstToDelete = new List<string>(1);
                         foreach (string strProfileFile in Directory.EnumerateFiles(Utils.GetStartupPath, "*.profile"))
                         {
-                            if (!string.Equals(strProfileFile, strProfileOptimizationName,
-                                               Utils.PathStringComparison))
+                            string strProfileFileName = Path.GetFileName(strProfileFile);
+                            if (!string.Equals(strProfileFileName, strProfileOptimizationName, Utils.PathStringComparison)
+                                && !string.Equals(strProfileFileName, strCharacterProfileOptimizationName, Utils.PathStringComparison))
                                 lstToDelete.Add(strProfileFile);
                         }
                         foreach (string strProfileFile in lstToDelete)
                             FileExtensions.SafeDelete(strProfileFile);
 
-                        // Mono, non-Windows native stuff, and Win11 don't always play nice with ProfileOptimization, so it's better to just not bother with it when running under them
+                        // Mono and non-Windows native stuff don't always play nice with ProfileOptimization, so it's better to just not bother with it when running under them
                         if (!IsMono && Utils.HumanReadableOSVersion.StartsWith(
-                                        "Windows", StringComparison.OrdinalIgnoreCase)
-                                    && !Utils.HumanReadableOSVersion.StartsWith(
-                                        "Windows 11", StringComparison.OrdinalIgnoreCase))
+                                        "Windows", StringComparison.OrdinalIgnoreCase))
                         {
                             ProfileOptimization.SetProfileRoot(Utils.GetStartupPath);
                             ProfileOptimization.StartProfile(strProfileOptimizationName);
+                            _strCharacterProfileOptimizationName = strCharacterProfileOptimizationName;
                         }
 
                         if (!string.IsNullOrEmpty(LanguageManager.ManagerErrorMessage))
@@ -1536,6 +1538,7 @@ namespace Chummer
             if (File.Exists(strFileName) && (strFileName.EndsWith(".chum5", Utils.PathStringComparison)
                                              || strFileName.EndsWith(".chum5lz", Utils.PathStringComparison)))
             {
+                StartCharacterProfileOptimization();
                 //Timekeeper.Start("loading");
                 if (string.IsNullOrEmpty(strNewName) && !blnClearFileName)
                 {
@@ -1955,6 +1958,19 @@ namespace Chummer
             }
 
             Environment.CurrentDirectory = Utils.GetStartupPath;
+        }
+
+        private static string _strCharacterProfileOptimizationName;
+
+        /// <summary>
+        /// ProfileOptimization stops replaying a profile if nothing happens for a while, e.g. because the user is still picking a character.
+        /// Loading and showing characters therefore uses its own profile that starts together with the first character.
+        /// </summary>
+        private static void StartCharacterProfileOptimization()
+        {
+            string strProfileName = Interlocked.Exchange(ref _strCharacterProfileOptimizationName, null);
+            if (!string.IsNullOrEmpty(strProfileName))
+                ProfileOptimization.StartProfile(strProfileName);
         }
 
         public static Mutex GlobalChummerMutex

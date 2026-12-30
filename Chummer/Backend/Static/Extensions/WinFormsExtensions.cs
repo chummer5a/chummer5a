@@ -1087,17 +1087,6 @@ namespace Chummer
         {
             if (objControl == null)
                 return;
-            if (!objControl.IsHandleCreated)
-            {
-                Utils.RunOnMainThread(() =>
-                {
-                    if (!objControl.IsHandleCreated)
-                    {
-                        IntPtr _ = objControl.Handle; // accessing Handle forces its creation
-                    }
-                }, token: token);
-            }
-
             T3 objData = Utils.SafelyRunSynchronously(() => funcAsyncDataGetter.Invoke(objDataSource), token);
             objControl.DoThreadSafe(x => funcControlSetter.Invoke(x, objData), token);
             objDataSource.PropertyChangedAsync += OnPropertyChangedAsync;
@@ -1154,17 +1143,6 @@ namespace Chummer
         {
             if (objControl == null)
                 return;
-            if (!objControl.IsHandleCreated)
-            {
-                Utils.RunOnMainThread(() =>
-                {
-                    if (!objControl.IsHandleCreated)
-                    {
-                        IntPtr _ = objControl.Handle; // accessing Handle forces its creation
-                    }
-                }, token: token);
-            }
-
             T3 objData = Utils.SafelyRunSynchronously(t => funcAsyncDataGetter.Invoke(objDataSource, t), token);
             objControl.DoThreadSafe(x => funcControlSetter.Invoke(x, objData), token);
             objDataSource.PropertyChangedAsync += OnPropertyChangedAsync;
@@ -1221,17 +1199,6 @@ namespace Chummer
         {
             if (objControl == null)
                 return;
-            if (!objControl.IsHandleCreated)
-            {
-                await Utils.RunOnMainThreadAsync(() =>
-                {
-                    if (!objControl.IsHandleCreated)
-                    {
-                        IntPtr _ = objControl.Handle; // accessing Handle forces its creation
-                    }
-                }, token).ConfigureAwait(false);
-            }
-
             T3 objData = await funcAsyncDataGetter.Invoke(objDataSource).ConfigureAwait(false);
             await objControl.DoThreadSafeAsync(x => funcControlSetter.Invoke(x, objData), token)
                 .ConfigureAwait(false);
@@ -1291,17 +1258,6 @@ namespace Chummer
         {
             if (objControl == null)
                 return;
-            if (!objControl.IsHandleCreated)
-            {
-                await Utils.RunOnMainThreadAsync(() =>
-                {
-                    if (!objControl.IsHandleCreated)
-                    {
-                        IntPtr _ = objControl.Handle; // accessing Handle forces its creation
-                    }
-                }, token).ConfigureAwait(false);
-            }
-
             T3 objData = await funcAsyncDataGetter.Invoke(objDataSource, token).ConfigureAwait(false);
             await objControl.DoThreadSafeAsync(x => funcControlSetter.Invoke(x, objData), token)
                 .ConfigureAwait(false);
@@ -1367,17 +1323,6 @@ namespace Chummer
         {
             if (objControl == null)
                 return;
-            if (!objControl.IsHandleCreated)
-            {
-                Utils.RunOnMainThread(() =>
-                {
-                    if (!objControl.IsHandleCreated)
-                    {
-                        IntPtr _ = objControl.Handle; // accessing Handle forces its creation
-                    }
-                }, token: token);
-            }
-
             T3 objData = Utils.SafelyRunSynchronously(() => funcAsyncDataGetter.Invoke(objDataSource), token);
             objControl.DoThreadSafe(x => funcControlSetter.Invoke(x, objData), token);
 
@@ -1482,17 +1427,6 @@ namespace Chummer
         {
             if (objControl == null)
                 return;
-            if (!objControl.IsHandleCreated)
-            {
-                Utils.RunOnMainThread(() =>
-                {
-                    if (!objControl.IsHandleCreated)
-                    {
-                        IntPtr _ = objControl.Handle; // accessing Handle forces its creation
-                    }
-                }, token: token);
-            }
-
             T3 objData = Utils.SafelyRunSynchronously(t => funcAsyncDataGetter.Invoke(objDataSource, t), token);
             objControl.DoThreadSafe(x => funcControlSetter.Invoke(x, objData), token);
 
@@ -1597,17 +1531,6 @@ namespace Chummer
         {
             if (objControl == null)
                 return;
-            if (!objControl.IsHandleCreated)
-            {
-                Utils.RunOnMainThread(() =>
-                {
-                    if (!objControl.IsHandleCreated)
-                    {
-                        IntPtr _ = objControl.Handle; // accessing Handle forces its creation
-                    }
-                }, token: token);
-            }
-
             T3 objData = Utils.SafelyRunSynchronously(() => funcAsyncDataGetter.Invoke(objDataSource), token);
             objControl.DoThreadSafe(x => funcControlSetter.Invoke(x, objData), token);
 
@@ -1712,17 +1635,6 @@ namespace Chummer
         {
             if (objControl == null)
                 return;
-            if (!objControl.IsHandleCreated)
-            {
-                Utils.RunOnMainThread(() =>
-                {
-                    if (!objControl.IsHandleCreated)
-                    {
-                        IntPtr _ = objControl.Handle; // accessing Handle forces its creation
-                    }
-                }, token: token);
-            }
-
             T3 objData = Utils.SafelyRunSynchronously(t => funcAsyncDataGetter.Invoke(objDataSource, t), token);
             objControl.DoThreadSafe(x => funcControlSetter.Invoke(x, objData), token);
 
@@ -1827,17 +1739,6 @@ namespace Chummer
         {
             if (objControl == null)
                 return;
-            if (!objControl.IsHandleCreated)
-            {
-                await Utils.RunOnMainThreadAsync(() =>
-                {
-                    if (!objControl.IsHandleCreated)
-                    {
-                        IntPtr _ = objControl.Handle; // accessing Handle forces its creation
-                    }
-                }, token).ConfigureAwait(false);
-            }
-
             T3 objData = await funcAsyncDataGetter.Invoke(objDataSource).ConfigureAwait(false);
             await objControl.DoThreadSafeAsync(x => funcControlSetter.Invoke(x, objData), token)
                 .ConfigureAwait(false);
@@ -1945,17 +1846,6 @@ namespace Chummer
         {
             if (objControl == null)
                 return;
-            if (!objControl.IsHandleCreated)
-            {
-                await Utils.RunOnMainThreadAsync(() =>
-                {
-                    if (!objControl.IsHandleCreated)
-                    {
-                        IntPtr _ = objControl.Handle; // accessing Handle forces its creation
-                    }
-                }, token).ConfigureAwait(false);
-            }
-
             T3 objData = await funcAsyncDataGetter.Invoke(objDataSource, token).ConfigureAwait(false);
             await objControl.DoThreadSafeAsync(x => funcControlSetter.Invoke(x, objData), token)
                 .ConfigureAwait(false);
@@ -2063,17 +1953,6 @@ namespace Chummer
         {
             if (objControl == null)
                 return;
-            if (!objControl.IsHandleCreated)
-            {
-                await Utils.RunOnMainThreadAsync(() =>
-                {
-                    if (!objControl.IsHandleCreated)
-                    {
-                        IntPtr _ = objControl.Handle; // accessing Handle forces its creation
-                    }
-                }, token).ConfigureAwait(false);
-            }
-
             T3 objData = await funcAsyncDataGetter.Invoke(objDataSource).ConfigureAwait(false);
             await objControl.DoThreadSafeAsync(x => funcControlSetter.Invoke(x, objData), token)
                 .ConfigureAwait(false);
@@ -2181,17 +2060,6 @@ namespace Chummer
         {
             if (objControl == null)
                 return;
-            if (!objControl.IsHandleCreated)
-            {
-                await Utils.RunOnMainThreadAsync(() =>
-                {
-                    if (!objControl.IsHandleCreated)
-                    {
-                        IntPtr _ = objControl.Handle; // accessing Handle forces its creation
-                    }
-                }, token).ConfigureAwait(false);
-            }
-
             T3 objData = await funcAsyncDataGetter.Invoke(objDataSource, token).ConfigureAwait(false);
             await objControl.DoThreadSafeAsync(x => funcControlSetter.Invoke(x, objData), token)
                 .ConfigureAwait(false);
@@ -2300,17 +2168,6 @@ namespace Chummer
         {
             if (objControl == null)
                 return;
-            if (!objControl.IsHandleCreated)
-            {
-                Utils.RunOnMainThread(() =>
-                {
-                    if (!objControl.IsHandleCreated)
-                    {
-                        IntPtr _ = objControl.Handle; // accessing Handle forces its creation
-                    }
-                }, token: token);
-            }
-
             T3 objData = Utils.SafelyRunSynchronously(() => funcAsyncDataGetter.Invoke(objDataSource), token);
             objControl.DoThreadSafe(x => funcControlSetter.Invoke(x, objData), token);
 
@@ -2441,17 +2298,6 @@ namespace Chummer
         {
             if (objControl == null)
                 return;
-            if (!objControl.IsHandleCreated)
-            {
-                Utils.RunOnMainThread(() =>
-                {
-                    if (!objControl.IsHandleCreated)
-                    {
-                        IntPtr _ = objControl.Handle; // accessing Handle forces its creation
-                    }
-                }, token: token);
-            }
-
             T3 objData = Utils.SafelyRunSynchronously(t => funcAsyncDataGetter.Invoke(objDataSource, t), token);
             objControl.DoThreadSafe(x => funcControlSetter.Invoke(x, objData), token);
 
@@ -2582,17 +2428,6 @@ namespace Chummer
         {
             if (objControl == null)
                 return;
-            if (!objControl.IsHandleCreated)
-            {
-                Utils.RunOnMainThread(() =>
-                {
-                    if (!objControl.IsHandleCreated)
-                    {
-                        IntPtr _ = objControl.Handle; // accessing Handle forces its creation
-                    }
-                }, token: token);
-            }
-
             T3 objData = Utils.SafelyRunSynchronously(() => funcAsyncDataGetter.Invoke(objDataSource), token);
             objControl.DoThreadSafe(x => funcControlSetter.Invoke(x, objData), token);
 
@@ -2723,17 +2558,6 @@ namespace Chummer
         {
             if (objControl == null)
                 return;
-            if (!objControl.IsHandleCreated)
-            {
-                Utils.RunOnMainThread(() =>
-                {
-                    if (!objControl.IsHandleCreated)
-                    {
-                        IntPtr _ = objControl.Handle; // accessing Handle forces its creation
-                    }
-                }, token: token);
-            }
-
             T3 objData = Utils.SafelyRunSynchronously(t => funcAsyncDataGetter.Invoke(objDataSource, t), token);
             objControl.DoThreadSafe(x => funcControlSetter.Invoke(x, objData), token);
 
@@ -2864,17 +2688,6 @@ namespace Chummer
         {
             if (objControl == null)
                 return;
-            if (!objControl.IsHandleCreated)
-            {
-                await Utils.RunOnMainThreadAsync(() =>
-                {
-                    if (!objControl.IsHandleCreated)
-                    {
-                        IntPtr _ = objControl.Handle; // accessing Handle forces its creation
-                    }
-                }, token: token).ConfigureAwait(false);
-            }
-
             T3 objData = await funcAsyncDataGetter.Invoke(objDataSource).ConfigureAwait(false);
             await objControl.DoThreadSafeAsync(x => funcControlSetter.Invoke(x, objData), token)
                 .ConfigureAwait(false);
@@ -3008,17 +2821,6 @@ namespace Chummer
         {
             if (objControl == null)
                 return;
-            if (!objControl.IsHandleCreated)
-            {
-                await Utils.RunOnMainThreadAsync(() =>
-                {
-                    if (!objControl.IsHandleCreated)
-                    {
-                        IntPtr _ = objControl.Handle; // accessing Handle forces its creation
-                    }
-                }, token: token).ConfigureAwait(false);
-            }
-
             T3 objData = await funcAsyncDataGetter.Invoke(objDataSource, token).ConfigureAwait(false);
             await objControl.DoThreadSafeAsync(x => funcControlSetter.Invoke(x, objData), token)
                 .ConfigureAwait(false);
@@ -3152,17 +2954,6 @@ namespace Chummer
         {
             if (objControl == null)
                 return;
-            if (!objControl.IsHandleCreated)
-            {
-                await Utils.RunOnMainThreadAsync(() =>
-                {
-                    if (!objControl.IsHandleCreated)
-                    {
-                        IntPtr _ = objControl.Handle; // accessing Handle forces its creation
-                    }
-                }, token: token).ConfigureAwait(false);
-            }
-
             T3 objData = await funcAsyncDataGetter.Invoke(objDataSource).ConfigureAwait(false);
             await objControl.DoThreadSafeAsync(x => funcControlSetter.Invoke(x, objData), token)
                 .ConfigureAwait(false);
@@ -3296,17 +3087,6 @@ namespace Chummer
         {
             if (objControl == null)
                 return;
-            if (!objControl.IsHandleCreated)
-            {
-                await Utils.RunOnMainThreadAsync(() =>
-                {
-                    if (!objControl.IsHandleCreated)
-                    {
-                        IntPtr _ = objControl.Handle; // accessing Handle forces its creation
-                    }
-                }, token: token).ConfigureAwait(false);
-            }
-
             T3 objData = await funcAsyncDataGetter.Invoke(objDataSource, token).ConfigureAwait(false);
             await objControl.DoThreadSafeAsync(x => funcControlSetter.Invoke(x, objData), token)
                 .ConfigureAwait(false);
@@ -3560,6 +3340,48 @@ namespace Chummer
                 objControl.DataBindings.Add(new NegatableBinding(strPropertyName, objDataSource, strDataMember, false,
                                                                  DataSourceUpdateMode.OnPropertyChanged));
             }, token);
+        }
+
+        /// <summary>
+        /// Turns redrawing of a control and everything in it off or back on. Does nothing under Mono, which does not have the Windows calls for this.
+        /// Must be called on the UI thread.
+        /// </summary>
+        public static void SetDrawingEnabled([NotNull] this Control objControl, bool blnEnabled)
+        {
+            if (!Program.IsMono)
+                NativeMethods.SendMessage(objControl.Handle, 0x000B /* WM_SETREDRAW */, blnEnabled ? 1 : 0, IntPtr.Zero);
+        }
+
+        /// <summary>
+        /// Redraws a control and everything in it, which is necessary after SetDrawingEnabled(true). Does nothing under Mono.
+        /// Must be called on the UI thread.
+        /// </summary>
+        public static void DrawWithChildren([NotNull] this Control objControl)
+        {
+            if (!Program.IsMono)
+                NativeMethods.RedrawWindow(objControl.Handle, IntPtr.Zero, IntPtr.Zero, 0x0001 | 0x0004 | 0x0080 | 0x0400); // RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_FRAME
+        }
+
+        /// <summary>
+        /// Gets the DPI a control is displayed at without forcing the control to create its window just to find out.
+        /// </summary>
+        /// <param name="objControl">Control whose DPI should be read.</param>
+        /// <param name="fltDpiX">Horizontal DPI.</param>
+        /// <param name="fltDpiY">Vertical DPI.</param>
+        public static void GetDpi([NotNull] this Control objControl, out float fltDpiX, out float fltDpiY)
+        {
+            for (Control objLoop = objControl; objLoop != null; objLoop = objLoop.Parent)
+            {
+                if (!objLoop.IsHandleCreated)
+                    continue;
+                using (Graphics g = objLoop.CreateGraphics())
+                {
+                    fltDpiX = g.DpiX;
+                    fltDpiY = g.DpiY;
+                }
+                return;
+            }
+            fltDpiX = fltDpiY = objControl.DeviceDpi;
         }
 
         /// <summary>

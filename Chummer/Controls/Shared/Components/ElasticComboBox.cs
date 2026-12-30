@@ -24,6 +24,23 @@ namespace Chummer
 {
     public class ElasticComboBox : ComboBox
     {
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            // WinForms adds all items to the new window one by one here, and the list updates its scroll bar for each of them unless drawing is paused.
+            // BeginUpdate() and EndUpdate() are not used because EndUpdate() would set up auto-completion a second time.
+            Message objMessage = Message.Create(Handle, 0x000B /* WM_SETREDRAW */, IntPtr.Zero, IntPtr.Zero);
+            DefWndProc(ref objMessage);
+            try
+            {
+                base.OnHandleCreated(e);
+            }
+            finally
+            {
+                objMessage = Message.Create(Handle, 0x000B /* WM_SETREDRAW */, (IntPtr)1, IntPtr.Zero);
+                DefWndProc(ref objMessage);
+            }
+        }
+
         protected override void OnSelectedIndexChanged(EventArgs e)
         {
             base.OnSelectedIndexChanged(e);
@@ -64,19 +81,13 @@ namespace Chummer
                 // This can happen if the Items collection changes between setting the data source and here
                 SelectedIndex = -1;
             }
-            ResizeDropDown();
         }
 
-        protected override void OnDisplayMemberChanged(EventArgs e)
+        protected override void OnDropDown(EventArgs e)
         {
-            base.OnDisplayMemberChanged(e);
+            // Measuring every item is slow, so only do it when the list is about to be shown
             ResizeDropDown();
-        }
-
-        protected override void OnValueMemberChanged(EventArgs e)
-        {
-            base.OnValueMemberChanged(e);
-            ResizeDropDown();
+            base.OnDropDown(e);
         }
 
         private void ResizeDropDown()
