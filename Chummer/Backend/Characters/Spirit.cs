@@ -2055,9 +2055,7 @@ namespace Chummer
             {
                 using (LockObject.EnterReadLock())
                 {
-                    if (_intCachedAllowFettering < 0)
-                        _intCachedAllowFettering = CharacterObject.AllowSpriteFettering.ToInt32();
-                    return _blnFettered && _intCachedAllowFettering > 0;
+                    return _blnFettered && AllowFettering;
                 }
             }
             set
@@ -2206,9 +2204,7 @@ namespace Chummer
             try
             {
                 token.ThrowIfCancellationRequested();
-                if (_intCachedAllowFettering < 0)
-                    _intCachedAllowFettering = (await CharacterObject.GetAllowSpriteFetteringAsync(token).ConfigureAwait(false)).ToInt32();
-                return _blnFettered && _intCachedAllowFettering > 0;
+                return _blnFettered && await GetAllowFetteringAsync(token).ConfigureAwait(false);
             }
             finally
             {
