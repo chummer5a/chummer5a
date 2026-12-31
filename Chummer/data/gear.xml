@@ -9473,6 +9473,7 @@
       <page>141</page>
       <avail>3</avail>
       <capacity>0</capacity>
+      <armorcapacity>[2]</armorcapacity>
       <cost>300</cost>
       <bonus>
         <toxininhalationimmune />
@@ -9488,6 +9489,7 @@
       <page>141</page>
       <avail>3</avail>
       <capacity>0</capacity>
+      <armorcapacity>[2]</armorcapacity>
       <cost>Rating * 75</cost>
       <bonus unique="respirator">
         <toxininhalationresist>Rating</toxininhalationresist>
